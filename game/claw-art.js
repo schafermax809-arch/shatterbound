@@ -3,12 +3,10 @@ function mutantParts(){
  const crop=(...args)=>cut(scenery.kharos,0,0,...args)
  return {
   scarf:crop(68,66,156,76,'M71 121L101 97L75 98L104 81L162 80L187 69L222 94L169 132L144 113L110 132Z'),
-  head:crop(197,57,90,96,'M209 114L204 84L219 58H284V107L271 107L258 141L234 150Z'),
-  trunk:crop(128,74,128,139,'M133 145L162 93L200 78L212 117L236 149L255 141L246 176L227 199L188 207L137 190Z'),
+  body:crop(120,54,194,214,'M123 190L140 135L142 84L203 72L224 57H287V124L314 206L311 265L277 266L267 221L243 193L209 203L163 202Z'),
   belt:crop(162,177,57,124,'M167 177L212 183L205 211L210 243L200 234L194 297L181 245L173 251L183 197Z'),
   arm:crop(71,99,113,100,'M177 111L177 144L152 154L121 176L107 195L79 167L115 134L132 132L151 105Z'),
   claw:crop(17,135,113,194,'M119 177L106 207L119 230L107 260L98 235L89 247L87 289L99 326L68 315L46 302L28 285L18 239L32 190L46 202L70 145L92 137L85 173L111 148Z'),
-  fist:crop(252,180,61,83,'M258 204L291 181L309 220L305 251L284 262L273 249L276 232Z'),
   thigh:crop(117,192,65,68,'M118 228L135 204L161 192L180 206L166 252L139 257Z'),
   boot:crop(98,228,68,88,'M124 230L159 240L144 282L149 313L99 315L109 279Z'),
   knee:crop(203,189,72,76,'M208 202L235 192L273 222L266 247L240 263L211 239Z'),
@@ -17,54 +15,49 @@ function mutantParts(){
 }
 function drawKharos(r,t){
  const m=mutant??=mutantParts(),a=r.load,s=r.swing,h=r.heavy
- const air=r.air,w=r.walk,beat=Math.sin(r.cycle),turn=Math.abs(r.turn)
- const breath=Math.sin(time*5.6),side=r.turn<0?-1:1
- const pivot=1-ease(turn)
+ const air=r.air,breath=Math.sin(time*4)
+ const side=r.turn<0?-1:1,pivot=1-ease(Math.abs(r.turn))
  const jump=b.kind==='air'?Math.sin(t*Math.PI)*Math.min(116,b.y-46):0
- const bend=18*r.tired+18*a*(b.attack==='leap'?1:-.42)+22*s*h+14*r.rush+53*r.drop
- const x=181+9*w*beat+12*s-6*a,y=195+4*breath+6*w*Math.cos(2*r.cycle)+bend*.53
+ const bend=10*r.tired+14*a+14*s*h+7*r.rush+46*r.drop
+ const x=181+3*r.sway+18*s-9*a,y=195+2*breath-6*Math.abs(r.weight)+bend
  ctx.save();ctx.translate(0,47-jump);ctx.scale(side*.46,.46);ctx.translate(-181,-310)
- const leg=(sign)=>{
-  const left=sign<0,{step,lift}=stridePose(r,sign)
-  const hip=x+sign*25,ankle=181+sign*(58+15*a+9*s)+step*45-30*air
-  const floor=288-lift*38-air*(left?58:20)-r.drop*6
-  const [kx,ky]=hinge(hip,y,ankle,floor,56,-1)
+ function leg(sign){
+  const left=sign<0,f=r.feet[side*sign<0?0:1]
+  const hip=x+sign*25,ankle=181+sign*56+f.x*side/.46-19*air
+  const floor=288+f.y/.46-f.lift*19-air*(left?37:16)
+  const shin=clamp(.04+(hip+sign*27-ankle)*.005+.19*a+.16*s+.38*air+.23*r.drop,-.29,.64)
+  const kx=ankle+18*Math.cos(shin)+47*Math.sin(shin),ky=floor-47*Math.cos(shin)+18*Math.sin(shin)
+  const turn=clamp(Math.atan2(hip-kx,ky-y)+(left?-.27:.52),-.82,.73)
   link(hip,y,kx,ky,41,'#251b1b')
   if(left){
-   limb(m.thigh,hip,y-4,kx,ky,156,200,143,239)
-   limb(m.boot,kx,ky,ankle,floor,143,240,125,288)
+   part(m.thigh,kx,ky,143,239,turn)
+   part(m.boot,ankle,floor,125,288,shin)
   }else{
-   limb(m.knee,hip,y,kx,ky,220,203,246,242)
-   limb(m.heel,kx,ky,ankle,floor,242,248,226,288)
+   part(m.knee,kx,ky,246,242,turn)
+   part(m.heel,ankle,floor,226,288,shin)
   }
  }
- leg(1)
- part(m.scarf,x,y-94,183,102,.14*Math.sin(time*6-.6)+r.cloth*.38,(1+.32*r.cloth)*(1-.68*pivot),1)
- leg(-1)
+ leg(1);leg(-1)
  ctx.save();ctx.translate(x,y)
- ctx.rotate(.08*w*beat+.15*w+.29*s+.21*r.rush-.19*a-.39*r.roar-.15*r.hit+.81*r.drop)
+ ctx.rotate(.033*r.stride+.14*s+.095*r.rush-.09*a-.21*r.roar-.06*r.hit+.53*r.drop)
  ctx.translate(-181,-195)
- const fx=276-62*pivot-35*beat*w-20*a+19*s,fy=235+9*breath-25*w-54*a-34*air
- link(229,135,fx-9,fy-39,39,'#361d1a')
- link(235,143,fx-9,fy-39,27,'#ab694a')
- part(m.fist,fx,fy,288,232,.23*w*beat-.23*a)
- link(162,128,215,155,68,'#281914')
- part(m.trunk,181,195,181,195,0,1.04,1.02)
- part(m.belt,192,186,192,186,.14*Math.sin(time*6)+.28*r.cloth)
- const hx=238-54*pivot-8*r.hit,hy=137+4*breath+10*r.tired-12*r.roar
- part(m.head,hx,hy,238,137,-.09*beat*w-.3*r.roar+.14*a-.21*s+.1*r.hit)
+ part(m.scarf,181,101,183,102,.05*Math.sin(time*4.4-.6)+r.cloth*.29)
+ // The face, chest and far arm share one continuous painted contour.
+ part(m.body,181,195,181,195)
+ part(m.belt,192,186,192,186,.07*r.stride+.19*r.cloth)
  if(r.rage>.04){
   ctx.save();ctx.globalAlpha*=r.rage
-  orb(hx+22,hy-27,24,'#ff1111');glint(hx+22,hy-27,14,'#ffe5cf');ctx.restore()
+  orb(260,110,24,'#ff1111');glint(260,110,14,'#ffe5cf');ctx.restore()
  }
- // The shoulder leads. The wrist follows through beyond the elbow.
- const back=b.attack==='backhand',load=back?-1.03:1.04+1.05*h
- const sx=158+18*pivot+16*s-6*a,sy=128-14*a+6*breath
- const upper=blend(.31*beat*w+load*a-(back?.14:1.71)*s+.7*air-.49*r.rush+.76*r.roar,-.97,pivot)
+ const back=r.attack==='backhand',dash=r.attack==='drive'
+ const sx=158+7*pivot+11*s-3*a,sy=128-7*a+2*breath
+ const upper=blend(.12*r.stride+(back?-1.24:dash?.32:.61+.79*h)*a-
+  (back?.05:dash?.78:1.55)*s+.45*air+.52*r.roar,-.73,pivot)
  const ex=sx-58*Math.cos(upper)-43*Math.sin(upper),ey=sy-58*Math.sin(upper)+43*Math.cos(upper)
- link(sx,sy,ex,ey,39,'#723b2a')
  part(m.arm,sx,sy,158,128,upper)
- const wrist=blend(.44*beat*w+(.64+1.17*h)*a-(back?.75:1.9-.83*h)*s+.46*air+.61*r.roar,-.46,pivot)
+ // Keep a small, bounded elbow bend. The claw follows the shoulder's acceleration.
+ const lag=clamp((r.shoulder-a)*.85+(s-r.reach)*.94,-.32,.42)
+ const wrist=upper+lag-.19*a+(h?.33:-.19)*s
  ctx.save();ctx.translate(ex,ey);ctx.rotate(wrist)
  ctx.scale(1+r.rage*.13,1+r.rage*.13)
  part(m.claw,0,0,99,176)

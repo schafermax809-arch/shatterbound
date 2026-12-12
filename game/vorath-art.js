@@ -9,6 +9,7 @@ function knightParts(){
   body:front(166,55,127,162,'M172 86L202 62L235 111L267 64L285 86L274 158L272 195L242 206L180 188L191 123Z'),
   tabard:front(213,183,62,132,'M227 187L245 204L259 188L273 282L255 270L244 312L227 295L222 235Z'),
   shoulder:front(98,49,112,108,'M104 146L115 89L173 51L206 113L168 150L142 140Z'),
+  bicep:front(112,114,73,82,'M115 169L135 130L173 118L181 141L158 190L130 182Z'),
   cuff:front(103,159,67,81,'M110 220L117 169L139 161L166 183L143 230Z'),
   hand:front(104,209,51,50,'M108 243L117 216L141 213L151 231L132 257Z'),
   shield:front(273,109,126,262,'M276 133L342 109L395 128L389 323L343 370L279 336Z'),
@@ -19,73 +20,76 @@ function knightParts(){
  }
 }
 function drawVorath(r){
- const v=knight??=knightParts(),w=r.walk,a=r.load,s=r.swing,h=r.heavy
- const beat=Math.sin(r.cycle),breath=Math.sin(time*3.1)
- const two=b.phase===2,guard=r.brace
- const x=226+9*w*beat+12*r.yaw*(a+s),y=191+6*w*Math.cos(2*r.cycle)+3*breath+21*h*s+54*r.drop+17*r.roar
+ const v=knight??=knightParts(),two=b.phase===2,a=r.load,s=r.swing
+ const breath=Math.sin(time*2.7),guard=r.brace,side=r.side??1
+ const x=226+7*r.sway+side*(18*s-7*a)
+ const y=191+2*breath-6*Math.abs(r.weight)+9*a+13*r.heavy*s+47*r.drop+13*r.roar
  ctx.save();ctx.translate(0,55);ctx.scale(.332,.332);ctx.translate(-226,-390)
- // Legs use the same greave on both sides. The feet stay level at contact.
  function leg(sign){
-  const {step,lift}=stridePose(r,sign)
-  const hip=x+sign*37,ankle=226+sign*(82+14*a+13*s)+step*r.yaw*56
-  const ground=356+step*Math.sin(b.a)*23-38*lift-13*r.drop
-  const [kx,ky]=hinge(hip,y,ankle,ground,90,-sign)
-  ctx.save();ctx.translate(hip,y);ctx.scale(-sign,1)
-  const dx=(kx-hip)*-sign,dy=ky-y
-  link(0,0,dx,dy,58,'#291d29')
-  limb(v.thigh,0,-12,dx,dy,181,627,144,693)
-  limb(v.shin,dx,dy,(ankle-hip)*-sign,ground-y,145,702,112,795)
-  ctx.restore()
+  const f=r.feet[sign<0?0:1],hip=x+sign*42
+  const foot=226+sign*90+f.x/.332,floor=356+f.y/.332-24*f.lift
+  // The greave rotates about the planted heel. The cuisse overlaps the knee.
+  const roll=clamp((foot-hip-sign*48)*.003+sign*(.09*a+.11*s+.27*r.drop),-.26,.26)
+  const kneeX=foot-sign*24+Math.sin(roll)*87,kneeY=floor-87
+  const angle=Math.atan2(hip-kneeX,kneeY-y)+sign*.50
+  link(hip,y,kneeX,kneeY,56,'#221922')
+  part(v.thigh,kneeX,kneeY,144,690,clamp(angle,-.48,.48),-sign,1)
+  part(v.shin,foot,floor,112,795,roll,-sign,1)
  }
  const cape=(front)=>{
-  const sway=.1*Math.sin(time*4.2-.9)+.23*r.yaw*r.cloth+.12*w*beat
-  part(v.cape,x+(front?0:-26),y-109,197,81,sway,front?1.07:1.28,1)
+  const sway=.024*Math.sin(time*3.4-.9)+.12*r.cloth+.04*r.sway
+  part(v.cape,x+(front?0:-16),y-109,197,81,sway,front?1.05:1.16,1)
  }
  ctx.save();ctx.globalAlpha*=1-ease((r.up-.52)*2.5);cape(false);ctx.restore()
  leg(1);leg(-1)
  ctx.save();ctx.translate(x,y)
- ctx.rotate(.046*w*beat+.08*a-.13*s-.1*r.hit+.13*r.rush*r.yaw+.84*r.drop)
+ ctx.rotate(.019*r.sway+side*(.105*s-.06*a)-.045*r.hit+.07*r.rush*r.yaw+.54*r.drop)
  ctx.translate(-226,-191)
  link(227,107,225,182,98,'#231929')
- part(v.tabard,239,192,239,192,.11*Math.sin(time*5)+r.cloth*.23*r.yaw)
+ part(v.tabard,239,192,239,192,.04*r.stride+.12*r.cloth)
  part(v.body,226,191,226,191,0,1.08,1.04)
- const hx=231+14*r.yaw+5*w*beat,hy=101+4*breath+6*s-7*a
+ const hx=233+6*r.yaw,hy=101+2*breath+3*s-3*a
  const behind=r.up>.55
- const angle=.07*r.yaw-.09*a+.14*r.hit
+ const angle=.038*r.yaw-.045*a+.05*r.hit
  part(v.helm,hx,hy,235,99,angle)
  if(r.up>.2){ctx.save();ctx.globalAlpha*=ease((r.up-.2)*1.8);part(v.rear,hx,hy,201,78,angle);ctx.restore()}
- if(!behind){
-  for(const sign of [-1,1])glint(hx+sign*10,hy-16,6+6*r.rage,'#ffb451',-.25*sign)
- }
- const aimX=r.yaw,aimY=Math.sin(b.a)
- const idleX=two?218:129,idleY=two?205:237
- const handX=idleX+beat*w*24-(two?60:42)*a+(226+aimX*114-idleX)*s
- const handY=idleY+6*breath-14*w-(h?176:96)*a+(146+aimY*85-idleY)*s
+ if(!behind)for(const sign of [-1,1])glint(hx+sign*10,hy-16,6+6*r.rage,'#ffb451',-.25*sign)
+ // Grip positions are authored inside the reach of both arms.
+ const lift=r.shoulder,extend=r.reach
+ const high=r.heavy,thrust=r.attack==='charge'||r.attack==='thrust'
+ const handX=(two?215:133)+r.stride*(two?5:12)-(two?22:30)*lift+
+  (two?side*30:side<0?-42:87)*extend
+ const handY=(two?202:231)+2*breath-(high?108:53)*lift-
+  (thrust?77:high?7:37)*extend
  function arm(sign,X,Y){
-  const sx=226+sign*77,sy=117+4*breath-11*a
-  const [ex,ey]=hinge(sx,sy,X,Y,69,-sign)
-  link(sx,sy,ex,ey,48,'#181720');link(sx,sy,ex,ey,32,'#51454b')
-  limb(v.cuff,ex,ey,X,Y,141,174,127,223)
-  part(v.shoulder,sx,sy,151,108,.14*sign*w*beat+sign*.25*a,-sign,1)
+  const sx=226+sign*76+side*12*s,sy=115+2*breath-6*a
+  const ex=blend(sx+sign*22,X,.3)+sign*10*lift
+  const ey=blend(sy+54,Y,.18)-31*lift-13*extend
+  link(sx,sy,ex,ey,44,'#241e29')
+  link(ex,ey,X,Y,35,'#221c25')
+  part(v.bicep,sx,sy,154,126,Math.atan2(sx-ex,ey-sy)+sign*.30,-sign,1)
+  const rotation=Math.atan2(ex-X,Y-ey)+sign*.26
+  part(v.cuff,X,Y,127,223,rotation,-sign,1)
+  part(v.shoulder,sx,sy,151,108,.035*sign*r.stride+sign*.11*a,-sign,1)
   part(v.hand,X,Y,127,235,0,-sign,1)
  }
- const shieldX=332-87*guard-16*w*beat-35*s,shieldY=233+beat*w*10-39*guard
+ const shieldX=332-64*guard-6*r.stride-14*s,shieldY=233+2*breath-25*guard
  arm(-1,handX,handY)
  if(two)arm(1,handX+23,handY+6)
  else arm(1,shieldX-7,shieldY)
- const swordAngle=r.blade+.10*w*beat+.045*breath
+ if(!two||b.kind==='break'){
+  const fall=two?ease((r.rage-.12)*1.5):0
+  ctx.save();ctx.globalAlpha*=1-fall
+  part(v.shield,shieldX+fall*127,shieldY+fall*119,334,233,.022*r.stride-.06*guard+fall*1.6)
+  ctx.restore()
+ }
+ const swordAngle=r.blade+.044*r.stride+.013*breath
  ctx.save();ctx.translate(handX,handY);ctx.rotate(swordAngle)
  if(two){
   link(0,-14,-8,39,14,'#5e3a23');part(v.fire,0,0,228,608)
   orb(-46,145,62,'#ff440480');glint(-47,151,20,'#ffc056',1.85)
  }else{link(0,0,-13,23,12,'#65432e');part(v.blade,0,0,128,235)}
  ctx.restore()
- if(!two||b.kind==='break'){
-  const fall=two?ease((r.rage-.12)*1.5):0
-  ctx.save();ctx.globalAlpha*=1-fall
-  part(v.shield,shieldX+fall*127,shieldY+fall*119,334,233,.04*beat*w-.11*guard+fall*1.6,1+.11*guard,1)
-  ctx.restore()
- }
  if(behind){
   ctx.save();ctx.translate(226,191);ctx.rotate(-.08*r.yaw);ctx.translate(-x,-y)
   ctx.globalAlpha*=ease((r.up-.55)/.35);cape(true);ctx.restore()

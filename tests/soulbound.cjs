@@ -7,6 +7,20 @@ function screen(next){mode=next}
 function go(n=1,keys={}){
  for(let i=0;i<n;i++)tick(1/120,{x:0,y:0,aim:0,...keys})
 }
+function checkMotion(){
+ reset()
+ for(const scene of ['vorath','kharos']){
+  enterScene(scene);b.a=0;state('seek',1)
+  const foot=b.rig.feet[1],x=b.x+foot.x
+  for(let i=0;i<10;i++){b.x++;stepRig(1/120);assert.equal(b.x+foot.x,x)}
+  b.attack=scene==='vorath'?'swing':'claw';state('warn',.66)
+  while(b.left>0){stepRig(1/120);b.left-=1/120}
+  assert(b.rig.reach>.82&&b.rig.load<.17)
+  if(scene==='vorath')assert(b.rig.blade< -1.3)
+ }
+}
+checkMotion()
+console.log('PASS foot contact and release timing')
 function first(){
  reset();mode='play'
  assert.equal(p,azur);assert(!action());go(180,{fire:true});assert.equal(b.hp,640)

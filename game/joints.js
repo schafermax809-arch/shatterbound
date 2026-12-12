@@ -10,69 +10,92 @@ function part(piece,x,y,px,py,a=0,sx=1,sy=1){
  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy)
  ctx.drawImage(piece.c,piece.x-px,piece.y-py);ctx.restore()
 }
-function limb(piece,x,y,X,Y,px,py,qx,qy){
- const len=Math.hypot(X-x,Y-y),base=Math.hypot(qx-px,qy-py)
- ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(Y-y,X-x))
- ctx.scale(len/base,1);ctx.rotate(-Math.atan2(qy-py,qx-px))
- ctx.drawImage(piece.c,piece.x-px,piece.y-py);ctx.restore()
-}
-// Solve a bent elbow or knee from its two end points.
-function hinge(x,y,X,Y,length,side){
- const dx=X-x,dy=Y-y,d=Math.max(1,Math.hypot(dx,dy))
- const bend=Math.sqrt(Math.max(0,length*length-d*d*.25))*side/d
- return [(x+X)/2-dy*bend,(y+Y)/2+dx*bend]
-}
 function link(x,y,X,Y,width,color){
  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.lineCap='round'
  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
 }
 function ease(v){v=clamp(v,0,1);return v*v*(3-2*v)}
 function blend(a,z,u){return a+(z-a)*u}
-// Only the simulation advances the pose. Rendering while paused never advances a joint.
+// A support foot stays fixed in world coordinates during each step.
+// The other foot travels from its last contact to a point ahead of the hip.
+function footwork(r,dt,beast){
+ const dx=b.x-r.x,dy=b.y-r.y,d=Math.hypot(dx,dy)
+ r.x=b.x;r.y=b.y
+ const walking=d>.001&&d<3&&['seek','guard','warn'].includes(b.kind)
+ const stride=beast?23:20
+ if(walking){
+  for(const foot of r.feet){foot.x-=dx;foot.y-=dy}
+  if(!r.step){
+   const f=r.feet[r.next]
+   r.step={startX:f.x,startY:f.y,distance:0}
+  }
+  const f=r.feet[r.next],step=r.step
+  step.distance+=d
+  const t=clamp(step.distance/stride,0,1)
+  const reach=stride*.5
+  f.x=blend(step.startX,dx/d*reach,ease(t))
+  f.y=blend(step.startY,dy/d*reach,ease(t))
+  f.lift=Math.sin(Math.PI*t)**2
+  if(t===1){r.next=1-r.next;r.step=null}
+ }else{
+  r.step=null
+  for(const f of r.feet){
+   const settle=Math.exp(-dt*13)
+   f.x*=settle;f.y*=settle;f.lift*=settle
+  }
+ }
+ for(const f of r.feet){
+  const limit=Math.max(1,Math.hypot(f.x,f.y)/(stride*.67))
+  f.x/=limit;f.y/=limit
+ }
+ r.weight=r.feet[0].lift-r.feet[1].lift
+ r.sway=blend(r.sway,r.weight,1-Math.exp(-13*dt))
+ r.stride=(r.feet[0].x-r.feet[1].x)*r.yaw/stride+(r.feet[0].y-r.feet[1].y)*Math.sin(b.a)/stride
+}
 function stepRig(dt){
  const beast=run.scene==='kharos',k=b.kind,age=b.duration-b.left
- const r=b.rig??={face:1,walk:0,turn:1,cycle:0,blade:0,yaw:0,up:0,hit:0}
- const active=k==='seek'||k==='guard',moving=active&&time-b.lastMove<.055
+ const r=b.rig??={face:1,turn:1,yaw:0,up:0,hit:0,x:b.x,y:b.y,
+  feet:[{x:0,y:0,lift:0},{x:0,y:0,lift:0}],next:0,sway:0}
  const dx=Math.cos(b.a),dy=Math.sin(b.a)
  const follow=(key,value,speed)=>r[key]=blend(r[key]??0,value,1-Math.exp(-dt*speed))
- follow('walk',moving?1:0,17)
  follow('yaw',dx,14);follow('up',ease((-dy-.22)*1.8),11)
- if(Math.abs(dx)>.16)r.face=Math.sign(dx)
- r.turn+=clamp(r.face-r.turn,-dt*9,dt*9)
- r.cycle+=moving?Math.max(0,b.walk-(r.lastWalk??0))*Math.PI*.5*(beast?.91:.58):0
- r.lastWalk=b.walk
- follow('hit',time-b.hit<.055?1:0,22)
- const attacking=['strike','rush','air'].includes(k)
- const wind=k==='warn',heavy=['slam','crush','leap','wave'].includes(b.attack)
- const release=wind?ease((.125-b.left)/.125):0
- const load=wind?ease(age/(b.duration*.63))*(1-release):0
- follow('load',load,wind?28:34)
- follow('swing',wind?release:attacking?1:0,wind||attacking?38:9)
+ if(Math.abs(dx)>.22)r.face=Math.sign(dx)
+ r.turn+=clamp(r.face-r.turn,-dt*13,dt*13)
+ footwork(r,dt,beast)
+ follow('hit',time-b.hit<.038?1:0,24)
+ const wind=k==='warn',strike=k==='strike',rush=k==='rush'
+ const heavy=['slam','crush','leap','wave'].includes(b.attack)
+ // Hips initiate the lunge. The weapon catches up just before contact.
+ const lead=beast?.175:.23
+ const coil=wind?ease(age/(b.duration*.69)):0
+ const release=wind?ease((lead-b.left)/(lead-.026)):0
+ const contact=strike?1-.36*ease(age/b.duration):rush?.86:0
+ follow('load',coil*(1-release),23)
+ follow('swing',wind?release:contact,wind?39:strike||rush?26:9)
+ follow('shoulder',r.load,wind&&release>.2?52:30)
+ follow('reach',r.swing,wind?46:20)
  follow('brace',k==='guard'?1:0,12)
  follow('rage',b.phase===2?1:0,4)
  follow('roar',k==='break'?Math.sin(Math.PI*age/b.duration):0,14)
- follow('tired',k==='rest'?(b.frenzy?1:.4):0,9)
+ follow('tired',k==='rest'?(b.frenzy?1:.32):0,8)
  follow('drop',k==='dead'?1:0,3.8)
- follow('rush',k==='rush'?1:0,21)
+ follow('rush',rush?1:0,21)
  follow('heavy',heavy?1:0,23)
  follow('air',k==='air'?Math.sin(Math.PI*age/b.duration):0,29)
- // Keep angular inertia across the -π / π boundary and between combo hits.
- const thrust=['charge','thrust'].includes(b.attack)
- const base=b.phase===2?1.88:2.17
- const aim=b.a-base
- const arc=Math.atan2(Math.sin(aim),Math.cos(aim))
- const overhead=heavy?2.54:thrust?.48:1.64
- const ready=arc>0&&arc<2?-.74:overhead
- const delta=Math.atan2(Math.sin(arc-ready),Math.cos(arc-ready))
- const target=wind?ready*(load+release)+delta*release:attacking?arc:0
- const error=Math.atan2(Math.sin(target-r.blade),Math.cos(target-r.blade))
- r.blade+=clamp(error*(1-Math.exp(-dt*(wind||attacking?34:10))),-dt*32,dt*32)
- follow('cloth',r.walk*.35+r.load*.4+r.swing*.8+r.rush+r.air,6)
-}
-// The planted foot moves against travel while the other clears the floor.
-function stridePose(r,side){
- const t=r.cycle+(side<0?Math.PI:0),s=Math.sin(t),c=Math.cos(t)
- return {step:r.walk*s,lift:r.walk*Math.max(0,c)**1.5}
+ follow('cloth',r.sway*.18+r.load*.24-r.swing*.51-r.rush*.42+r.air*.25,6)
+ // Keep the weapon on its attack arc even if the target crosses behind.
+ if(wind&&(!r.winding||r.attack!==b.attack)){
+  r.attack=b.attack
+  r.side=dx<-.18?-1:1
+  r.down=Math.max(0,dy)
+ }
+ r.winding=wind
+ const side=r.side??1
+ const thrust=['charge','thrust'].includes(r.attack)
+ const overhead=['slam','wave'].includes(r.attack)
+ const raise=overhead?2.16:thrust?.08:side<0?-.44:1.12
+ const finish=overhead?-.42:blend(side<0?.94:-1.92,-.52,(r.down??0)**3)
+ follow('blade',raise*r.load+finish*r.swing,wind?46:21)
 }
 function drawEnemy(){
  const r=b.rig
