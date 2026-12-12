@@ -1,27 +1,3 @@
-// Hand-lettered bitmap title
-function title(){
- const glyph={
- S:[62,127,99,96,60,30,3,99,127,62],
- H:[99,99,99,99,127,127,99,99,99,99],
- A:[28,62,119,99,99,127,127,99,99,99],
- T:[127,127,28,28,28,28,28,28,28,28],
- E:[127,127,96,96,126,126,96,96,127,127],
- R:[126,127,99,99,127,126,108,102,99,99],
- B:[126,127,99,99,126,127,99,99,127,126],
- O:[62,127,99,99,99,99,99,99,127,62],
- U:[99,99,99,99,99,99,99,99,127,62],
- N:[99,115,115,123,123,111,111,103,103,99],
- D:[124,126,103,99,99,99,99,103,126,124]}
- let a=$('logo');a.width=96
- let c=a.getContext('2d')
- for(let z=3;z>=0;z--)Array.from('SHATTERBOUND').forEach((ch,i)=>{
-  glyph[ch].forEach((row,y)=>{
-   c.fillStyle=z?['','#7664ad','#453778','#100f2b'][z]:['#fff','#f9faff','#eeeaff','#e9eaff','#f8f6ff','#d6d3ff','#ceceff','#bfb9ee','#ada2e3','#e5dcff'][y]
-   for(let j=0;j<7;j++)if(row&(64>>j))c.fillRect(i*8+j,y+z,1,1)
-  })
- })
-}
-title()
 let touching=matchMedia('(pointer:coarse)').matches, keys=new Set(),sticks={},mouse=null,shoot=false,queued=false
 const controls=$('touch')
 function clear(){
@@ -135,5 +111,5 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 layout()
-arena.decode().then(()=>{$('start').disabled=false})
+Promise.all([arena.decode(),cast.decode()]).then(()=>{$('start').disabled=false})
 requestAnimationFrame(loop)

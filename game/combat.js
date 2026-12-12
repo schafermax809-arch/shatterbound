@@ -42,7 +42,7 @@ function player(dt,input){
  }
  if(p.dash){
   if(!fx.length||time-p.trail>.018||!p.trail){
-   fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p.hp?60:34,a:p.a});p.trail=time
+   fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p.hp?77:38,a:p.a});p.trail=time
   }
   move(p,p.dir,dt*850)
  }else if(n){

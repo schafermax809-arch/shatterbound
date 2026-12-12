@@ -31,9 +31,9 @@ Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und sch
 | main.js | Titelgrafik, Zustandswechsel, Eingabegeräte und Hauptschleife |
 | game/combat.js | Simulation in Schritten von 1/120 Sekunde, Kollisionsprüfung, Bossmuster, Effekte und Schaden |
 | game/render.js | Canvas, Koordinaten, Warnflächen, Figuren und Lebensanzeigen |
-| game/sprites.js | Eigenständig gezeichnete Pixelgrafiken für AZUR, Hülle und beide Vorath-Phasen. Vier Richtungen mit je acht Laufbildern und vier Ruheposen werden beim ersten Anzeigen zwischengespeichert. |
+| game/sprites.js | Illustrationen mit vier Blickrichtungen inklusive gespiegelter Seitenansicht, animierten Schritten und einer in Canvas gezeichneten Plasmaflamme. |
 | game/audio.js | Kurze synthetische Klänge über Web Audio |
-| assets/ | Neu generiertes Titelmotiv und Arenabild |
+| assets/ | Neu generierte Illustrationen für Titelmotiv, Arena und Figuren (cast.png) |
 
 Die klassischen Skripte laden in der Reihenfolge aus index.html und teilen einen gemeinsamen Gültigkeitsbereich. So funktioniert auch der lokale Start ohne Server. Zum Abstimmen der Schwierigkeit stehen Lebenspunkte, Dash-Zeit und Angriffsmuster in game/combat.js. Die übergebenen Referenzbilder sind nicht enthalten und werden zur Laufzeit nicht benötigt.
 

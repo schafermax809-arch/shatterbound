@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), field=$('field'),ctx=field.getContext('2d')
 const arena=new Image()
-arena.src='assets/arena.png'
+arena.src='assets/hall.png'
 let scale,ox,oy
 function layout(){
  const w=innerWidth,h=innerHeight,portrait=w/h<1.07
@@ -15,11 +15,11 @@ function layout(){
  let r=Math.min(devicePixelRatio,2)
  field.width=w*r;field.height=h*r
  ctx.setTransform(scale*r,0,0,scale*r,ox*r,oy*r)
- ctx.imageSmoothingEnabled=false
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
 }
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function label(str,x,y,size,color='#fff',align='center'){
- ctx.fillStyle=color;ctx.textAlign=align;ctx.font='bold '+size+'px monospace'
+ ctx.fillStyle=color;ctx.textAlign=align;ctx.font='bold '+size+'px Georgia,serif'
  ctx.fillText(str,x,y)
 }
 function orb(x,y,r,color){
@@ -34,11 +34,11 @@ function actor(o){
  return getPose(type,dir,frame)
 }
 function drawActor(o){
- let enemy=o===b,core=!enemy&&!p.hp,sz=enemy?138:core?34:60
+ let enemy=o===b,core=!enemy&&!p.hp,sz=enemy?165:core?38:77
  let x=Math.round(o.x),y=Math.round(o.y)
  if(!enemy&&p.hp<0)return
  ctx.save()
- ctx.fillStyle='#030511aa';ctx.beginPath();ctx.ellipse(x,y+sz*.39,sz*.39,sz*.105,0,0,tau);ctx.fill()
+ ctx.fillStyle='#030511aa';ctx.beginPath();ctx.ellipse(x,y+sz*.355,sz*.31,sz*.081,0,0,tau);ctx.fill()
  if(core)y+=Math.round(3*Math.sin(time*7))
  if(enemy&&b.kind==='dead')ctx.globalAlpha=Math.min(1,b.left)
  if(enemy&&b.kind==='warn')y-=Math.round(5*(1-b.left/b.duration))
@@ -46,13 +46,13 @@ function drawActor(o){
  if(!enemy){
   orb(x,y,43,core?'#00ceffef':'#006dff88')
   ctx.save();ctx.translate(x,y);ctx.rotate(p.a)
-  rect(27,-3,3,7,'#65eaff');rect(30,-1,3,3,'white');ctx.restore()
+  ctx.fillStyle='#bcffff';ctx.fill(new Path2D('M33 -5 L42 0 L33 5 L36 0Z'));ctx.restore()
   if(p.immune>0&&Math.floor(time*15)%2)ctx.globalAlpha=.48
  }
  if(enemy&&b.flash>0)ctx.filter='brightness(1.65)'
  ctx.drawImage(actor(o),x-Math.floor(sz/2),y-Math.floor(sz/2),sz,sz)
  ctx.filter='none'
- if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-67,15,'#ffdfa0')
+ if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-73,15,'#ffdfa0')
  ctx.restore()
 }
 function zone(){
@@ -106,20 +106,26 @@ function render(){
  ctx.save()
  ctx.translate(Math.round((Math.random()-.5)*shake),Math.round((Math.random()-.5)*shake))
  ctx.drawImage(arena,0,0,W,H)
- for(let x of [.056,.944])for(let y of [.35,.63])orb(W*x,H*y,52+Math.sin(time*12)*5,'#ff792b64')
+ for(let x of [.04,.96])for(let y of [.275,.69])orb(W*x,H*y,52+Math.sin(time*12)*5,'#ff792b64')
  zone()
  for(let f of fx){
   ctx.globalAlpha=Math.min(1,f.t*5)
   if(f.ghost){ctx.globalAlpha*=.52;ctx.drawImage(f.ghost,f.x-f.size/2,f.y-f.size/2,f.size,f.size);orb(f.x,f.y,30,'#00cbff')}
-  else rect(f.x,f.y,f.size,f.size,f.color)
+  else {
+   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(Math.atan2(f.vy,f.vx))
+   ctx.scale(f.size,f.size);ctx.fillStyle=f.color
+   ctx.fill(new Path2D('M-1.6 0 L0 -.46 L1 0 L0 .46Z'));ctx.restore()
+  }
  }
  ctx.globalAlpha=1
  if(p.y<b.y){drawActor(p);drawActor(b)}else{drawActor(b);drawActor(p)}
  for(let s of shots){
   ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a)
   orb(0,0,24,s.enemy?'#ff301a':'#008fff')
-  rect(s.enemy?-8:-16,-5,s.enemy?16:21,10,s.enemy?'#ff502e':'#27caff')
-  rect(-5,-3,9,6,s.enemy?'#ffdf95':'#fff');ctx.restore()
+  ctx.fillStyle=s.enemy?'#ff6028':'#23cdff'
+  ctx.fill(new Path2D('M-25 0 Q7 -14 8 0 Q7 14 -25 0'))
+  ctx.fillStyle=s.enemy?'#ffedab':'white'
+  ctx.fill(new Path2D('M-14 0 Q5 -8 6 0 Q5 8 -14 0'));ctx.restore()
  }
  if(b.kind==='strike'&&b.attack==='swing'){
   ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a+1.52-3.04*b.left/b.duration)
