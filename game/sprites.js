@@ -6,21 +6,11 @@ const views=[
  [[4,409,420,812,233],[427,409,827,812,622],[833,409,1247,812,1031]],
  [[0,815,410,1254,220],[414,815,819,1254,609],[826,815,1254,1254,1035]]
 ]
-// Cut articulated greaves at the knee. A shield hides the near leg in profile.
-const boots=[
- [[157,307,76,89],[288,307,76,89]],
- [[585,299,102,100]],
- [[976,343,76,53],[1095,343,76,53]],
- [[158,701,105,104],[326,742,85,63]],
- [[574,750,62,47],[652,769,104,39]],
- [[935,733,80,68],[1125,698,88,103]],
- [[130,1120,105,124],[325,1120,119,124]],
- [[575,1192,65,41],[641,1170,103,75]],
- [[954,1135,106,108],[1114,1135,98,108]]
-]
+const motion=new Image()
+motion.src='assets/motion.webp'
 const poseCache=new Map()
 function getPose(type,dir,frame){
- const key=type*48+dir*12+frame
+ const key=type*100+dir*20+frame
  if(poseCache.has(key))return poseCache.get(key)
  const canvas=document.createElement('canvas'),s=type>1?320:192
  canvas.width=canvas.height=s
@@ -30,41 +20,26 @@ function getPose(type,dir,frame){
  if(!type)paintCore(c,frame)
  else{
   const side=dir%2,col=side?1:dir,row=type-1
-  const [l,t,r,b,axis]=views[row][col],w=r-l,h=b-t
-  const k=s/(type===1?476:540),walk=frame<8
-  const cycle=frame*Math.PI/4,step=walk?Math.sin(cycle):0
-  c.scale(dir===3?-k:k,k)
-  c.translate(-axis+step*4,-(t+b)/2-(walk?Math.abs(step)*9:Math.cos(cycle*2)*3))
-  function draw(){c.drawImage(cast,l,t,w,h,l,t,w,h)}
-  if(!walk||Math.abs(step)<.01)draw()
-  else{
-   const mask=new Path2D()
-   mask.rect(l,t,w,h)
-   const legs=boots[row*3+col]
-   for(let i=0;i<legs.length;i++){
-    const [x,y,width,height]=legs[i]
-    const leg=new Path2D()
-    leg.moveTo(x-width*.34,y)
-    leg.lineTo(x+width*.34,y)
-    leg.lineTo(x+width*.5,y+height)
-    leg.lineTo(x-width*.5,y+height);leg.closePath()
-    mask.addPath(leg)
-    function bend(amount,far){
-     c.save();c.translate(x,y)
-     c.rotate(amount*(side?(row?.2:.37):.075))
-     c.translate(-x,-y-Math.max(0,amount)*(row?6:9))
-     if(far)c.filter='brightness(.62)'
-     c.clip(leg);draw();c.restore()
-    }
-    if(legs.length===1)bend(-step,true)
-    bend(i?-step:step,false)
-   }
-   c.clip(mask,'evenodd');draw()
+  if(dir===3)c.scale(-1,1)
+  if(frame<5){
+   c.drawImage(motion,frame*256,(row*3+col)*256,256,256,-s/2,-s/2,s,s)
+  }else{
+   // Breathing is anchored at the waist. The helmet settles after the chest.
+   const [l,t,r,b,axis]=views[row][col],w=r-l,h=b-t
+   const k=s/(type===1?476:540),phase=(frame-5)*Math.PI/6
+   const neck=Math.round(t+h*(row?.26:.44)),waist=Math.round(t+h*.65)
+   const rise=4+4*Math.sin(phase),turn=Math.cos(phase)*.034
+   c.scale(k,k);c.translate(-axis,-(t+b)/2)
+   c.drawImage(cast,l,waist-2,w,b-waist+2,l,waist-2,w,b-waist+2)
+   c.drawImage(cast,l,neck-2,w,waist-neck+2,l,neck-2-rise,w,waist-neck+2+rise)
+   c.translate(axis,neck-rise);c.rotate(turn);c.translate(-axis,-neck)
+   c.drawImage(cast,l,t,w,neck-t+4,l,t,w,neck-t+4)
   }
  }
  poseCache.set(key,canvas)
  return canvas
 }
+
 // AZUR is drawn from curved flame contours with an independently flickering tip.
 function paintCore(c,frame){
  const f=Math.sin(frame*Math.PI/4)

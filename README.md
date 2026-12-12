@@ -31,11 +31,15 @@ Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und sch
 | main.js | Titelgrafik, Zustandswechsel, Eingabegeräte und Hauptschleife |
 | game/combat.js | Simulation in Schritten von 1/120 Sekunde, Kollisionsprüfung, Bossmuster, Effekte und Schaden |
 | game/render.js | Canvas, Koordinaten, Warnflächen, Figuren und Lebensanzeigen |
-| game/sprites.js | Illustrationen mit vier Blickrichtungen inklusive gespiegelter Seitenansicht, animierten Schritten und einer in Canvas gezeichneten Plasmaflamme. |
+| game/sprites.js | Illustrationen mit vier Blickrichtungen inklusive gespiegelter Seitenansicht, eigenen Lauf-, Dash- und Angriffsposen und einer in Canvas gezeichneten Plasmaflamme. |
 | game/audio.js | Kurze synthetische Klänge über Web Audio |
-| assets/ | Neu generierte Illustrationen für Titelmotiv, Arena und Figuren (cast.png) |
+| assets/ | Neu generierte Illustrationen für Titelmotiv, Arena und Figuren (cast.png und motion.webp) |
 
 Die klassischen Skripte laden in der Reihenfolge aus index.html und teilen einen gemeinsamen Gültigkeitsbereich. So funktioniert auch der lokale Start ohne Server. Zum Abstimmen der Schwierigkeit stehen Lebenspunkte, Dash-Zeit und Angriffsmuster in game/combat.js. Die übergebenen Referenzbilder sind nicht enthalten und werden zur Laufzeit nicht benötigt.
+
+## Animation
+
+Die Wegstrecke steuert die Schrittfolge. Im Stand bewegen sich Helm und Brustpanzer mit der Atmung. Der Ritter läuft in Bewegungsrichtung, schießt unabhängig davon zum Ziel und geht beim Dash in eine tiefe Haltung. Vorath holt während der roten Vorwarnung aus und schlägt beim Zustandswechsel zu. Das Blatt motion.webp enthält je fünf Posen für drei Ansichten von Ritter, Vorath mit Schild und Vorath ohne Schild. Die rechte Seite ist gespiegelt. Die Laufzyklen sind stilisiert und nutzen pro Ansicht drei gezeichnete Laufposen mit einer wiederkehrenden Zwischenpose.
 
 ## Grenzen und Tests
 

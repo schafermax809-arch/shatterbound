@@ -32,6 +32,22 @@ function hurt(){
  }else if(p.hp<0){sound('lose');shots=[];state('lost',.5);burst(p,'#00cbff',42,210)}
  else sound('hurt')
 }
+// Drive the cycle by distance actually travelled, even at analog stick speeds.
+function stride(o,oldX,oldY,period){
+ const dx=o.x-oldX,dy=o.y-oldY,d=Math.hypot(dx,dy)
+ if(d<.001)return
+ const prev=Math.floor(o.walk/2)
+ o.lastMove=time;o.heading=Math.atan2(dy,dx)
+ o.walk+=4*d/period
+ if(prev!==Math.floor(o.walk/2)&&(o!==p||p.hp>0)){
+  const enemy=o===b,foot=prev%2?1:-1
+  const x=o.x+foot*(enemy?15:6),y=o.y+(enemy?54:24)
+  for(let i=0;i<(enemy?6:3);i++){
+   fx.push({x,y,vx:Math.random()*64-32,vy:-Math.random()*34-10,
+    t:.14+Math.random()*.11,size:1+Math.random()*(enemy?3:1.6),color:enemy?'#d9b79592':'#8adfff9c'})
+  }
+ }
+}
 function player(dt,input){
  for(let k of ['immune','cd','dash','fire'])p[k]=Math.max(0,p[k]-dt)
  let {x,y,aim,fire,dash}=input,n=Math.hypot(x,y)
@@ -46,8 +62,8 @@ function player(dt,input){
   }
   move(p,p.dir,dt*850)
  }else if(n){
-  move(p,Math.atan2(y,x),Math.min(1,n)*dt*(p.hp?184:227))
-  p.lastMove=time;p.walk+=dt*12
+  const oldX=p.x,oldY=p.y;move(p,Math.atan2(y,x),Math.min(1,n)*dt*(p.hp?184:227))
+  bounds(p,p.hp?11:7);stride(p,oldX,oldY,67)
  }
  bounds(p,p.hp?11:7)
  if(fire&&!p.fire&&b.kind!=='dead'){
@@ -91,7 +107,10 @@ function boss(dt){
   return
  case 'seek':case 'guard':
   b.a=angle(b,p)
-  if(d>69){move(b,b.a,dt*(fast?121:68));b.lastMove=time;b.walk+=dt*(fast?10:6)}
+  if(d>69){
+   const x=b.x,y=b.y
+   move(b,b.a,dt*(fast?121:68));bounds(b,37);stride(b,x,y,53)
+  }
   if(done){
    let seq=patterns[b.phase],k=seq[b.step++%seq.length]
    if((k==='swing'||k==='slam')&&d>156)k=fast?'charge':'wave'

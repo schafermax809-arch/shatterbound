@@ -111,5 +111,5 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 layout()
-Promise.all([arena.decode(),cast.decode()]).then(()=>{$('start').disabled=false})
+Promise.all([arena.decode(),cast.decode(),motion.decode()]).then(()=>{$('start').disabled=false})
 requestAnimationFrame(loop)

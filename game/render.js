@@ -26,35 +26,102 @@ function orb(x,y,r,color){
  let g=ctx.createRadialGradient(x,y,0,x,y,r)
  g.addColorStop(0,color);g.addColorStop(1,'transparent');rect(x-r,y-r,r*2,r*2,g)
 }
+function direction(a){
+ return Math.abs(Math.cos(a))>.707?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2)
+}
 function actor(o){
- let dir=Math.abs(Math.cos(o.a))>.707?(Math.cos(o.a)>0?3:1):(Math.sin(o.a)>0?0:2)
- const type=o===b?b.phase+1:p.hp?1:0
- const walking=time-(o.lastMove??-1)<.08
- const frame=!type?Math.floor(time*10)%8:walking?Math.floor(o.walk*2)%8:8+Math.floor(time*5)%4
- return getPose(type,dir,frame)
+ const enemy=o===b,type=enemy?b.phase+1:p.hp?1:0
+ const moving=time-(o.lastMove??-1)<.06
+ const dir=direction(enemy?o.a:o.dash?o.dir:moving?o.heading:o.a)
+ if(!type)return getPose(0,0,Math.floor(time*15)%8)
+ if(!enemy&&p.dash)return getPose(1,dir,3)
+ if(enemy){
+  const progress=1-o.left/o.duration
+  if(o.kind==='warn'&&progress>.14)return getPose(type,dir,o.attack==='charge'?4:3)
+  if(o.kind==='strike'||o.kind==='dead'||o.kind==='break'&&progress<.45)return getPose(type,dir,4)
+  if(o.kind==='rest'&&progress<.46)return getPose(type,dir,4)
+ }
+ if(moving){
+  const beat=Math.floor(o.walk)%4
+  // Alternate which foot is forward, including when a shield obscures the far foot.
+  const frame=[0,1,2,1][beat]
+  return getPose(type,dir,frame)
+ }
+ if(!enemy&&p.fire>0)return getPose(1,dir,4)
+ return getPose(type,dir,5+Math.floor(time*(enemy?6:8))%12)
 }
 function drawActor(o){
- let enemy=o===b,core=!enemy&&!p.hp,sz=enemy?165:core?38:77
- let x=Math.round(o.x),y=Math.round(o.y)
+ const enemy=o===b,core=!enemy&&!p.hp,sz=enemy?165:core?38:77
  if(!enemy&&p.hp<0)return
+ let x=o.x,y=o.y,tilt=0
+ const facing=direction(enemy?o.a:o.heading??o.a),sign=facing===1?-1:1
+ const moving=time-(o.lastMove??-1)<.06
+ const step=Math.PI*o.walk*.5
  ctx.save()
- ctx.fillStyle='#030511aa';ctx.beginPath();ctx.ellipse(x,y+sz*.355,sz*.31,sz*.081,0,0,tau);ctx.fill()
- if(core)y+=Math.round(3*Math.sin(time*7))
- if(enemy&&b.kind==='dead')ctx.globalAlpha=Math.min(1,b.left)
- if(enemy&&b.kind==='warn')y-=Math.round(5*(1-b.left/b.duration))
- if(enemy&&b.phase===2)orb(x,y,86,'#ff401e99')
- if(!enemy){
+ ctx.fillStyle='#030511aa';ctx.beginPath()
+ ctx.ellipse(x,y+sz*.35,sz*.30,sz*.074,0,0,tau);ctx.fill()
+ if(core)y+=3*Math.sin(time*7)
+ if(moving&&!core){
+  const lift=-Math.cos(2*step)
+  y+=(enemy?2.2:3.3)+(enemy?3.5:2.4)*lift
+  x+=(enemy?2.7:1.6)*Math.sin(step)
+  tilt=sign*(.04*Math.sin(step)+.032*lift)
+ }
+ if(enemy){
+  const t=clamp(1-b.left/b.duration,0,1),ax=Math.cos(b.a),ay=Math.sin(b.a)
+  let shift=0
+  if(b.kind==='warn'){
+   const load=Math.sin(Math.min(1,t*1.35)*Math.PI/2)
+   shift=-9*load
+   tilt=-sign*load*(b.attack==='charge'?.07:.15)
+   y+=(b.attack==='charge'?5:-2)*load
+   if(t>.18&&b.attack!=='charge'){
+    const glowX=x+shift*ax,glowY=y-54
+    orb(glowX,glowY,22+t*22,'#ff762e9c')
+    for(let i=0;i<6;i++){
+     const a=i*tau/6+time*5,r=(1-t)*42
+     orb(glowX+Math.cos(a)*r,glowY+Math.sin(a)*r*.55,4,'#ffbe74')
+    }
+   }
+  }else if(b.kind==='rush'){
+   tilt+=ax*.19;shift=6
+  }else if(b.kind==='strike'){
+   shift=14*(1-t);tilt=sign*.18*(1-t)
+   y+=6*Math.sin(t*Math.PI)
+  }else if(b.kind==='guard'){
+   shift=4;tilt+=ax*.08
+  }else if(b.kind==='break'){
+   y+=Math.sin(t*Math.PI)*9;tilt=Math.sin(t*tau)*.12
+  }else if(b.kind==='dead'){
+   ctx.globalAlpha=1-t;tilt=t*t*.95;y+=23*t*t
+  }
+  x+=ax*shift;y+=ay*shift
+  if(b.phase===2)orb(x,y,86,'#ff401e99')
+  if(b.flash>0){x-=ax*b.flash*30;y-=ay*b.flash*30}
+ }else{
   orb(x,y,43,core?'#00ceffef':'#006dff88')
   ctx.save();ctx.translate(x,y);ctx.rotate(p.a)
   ctx.fillStyle='#bcffff';ctx.fill(new Path2D('M33 -5 L42 0 L33 5 L36 0Z'));ctx.restore()
+  if(p.dash){tilt=.19*Math.cos(p.dir);y+=4}
+  else if(p.fire>0){
+   const kick=clamp((p.fire-.055)/.09,0,1)
+   x-=Math.cos(p.a)*kick*3;y-=Math.sin(p.a)*kick*3
+   tilt-=Math.cos(p.a)*kick*.1
+  }
   if(p.immune>0&&Math.floor(time*15)%2)ctx.globalAlpha=.48
  }
+ ctx.save();ctx.translate(x,y);ctx.rotate(tilt)
  if(enemy&&b.flash>0)ctx.filter='brightness(1.65)'
- ctx.drawImage(actor(o),x-Math.floor(sz/2),y-Math.floor(sz/2),sz,sz)
- ctx.filter='none'
+ ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
+ ctx.restore()
+ if(!enemy&&p.fire>0&&!p.dash){
+  const muzzle=core?12:21
+  orb(x+muzzle*Math.cos(p.a),y+muzzle*Math.sin(p.a),8+80*p.fire,'#71faff')
+ }
  if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-73,15,'#ffdfa0')
  ctx.restore()
 }
+
 function zone(){
  if(!['warn','strike','rush'].includes(b.kind))return
  let active=b.kind!=='warn',r=b.range,k=b.attack
@@ -136,4 +203,5 @@ function render(){
  }
  ctx.restore();hud()
 }
+
 
