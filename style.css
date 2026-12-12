@@ -52,3 +52,5 @@ strong{color:#79eaff}#tips p{color:#c6bbec;font-size:.91em;margin:1.5em 0}
 @media(min-aspect-ratio: 18/10) and (pointer:coarse){#touch{--edge:max(1vw,env(safe-area-inset-left),env(safe-area-inset-right));--base:3vh}}
 @media(max-height:500px){#dash{font-size:21px}}
 
+
+#guides{color:#c6c6ed;border:1px solid #736497;font-size:.81em;margin:0 auto 1.4em;min-height:42px}#guides[aria-pressed=true]{color:#ffe1a3;border-color:#deb777}

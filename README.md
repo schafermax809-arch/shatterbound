@@ -20,7 +20,7 @@ Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und sch
 
 - Die Ritterhülle hält fünf Treffer aus. Danach platzt sie in Fragmente. AZUR hat einen kurzen Schutzmoment, bewegt sich schneller und feuert kleinere, schnellere Salven. Ein weiterer Treffer beendet den Versuch.
 - Vorath hat 640 Lebenspunkte. In Phase I dämpft sein Schild während BLOCK jeden Treffer auf einen Schadenspunkt. Bei halber Lebensenergie bricht der Schild. Während des Übergangs ist Vorath geschützt. Danach folgen schnellere Angriffe und Doppelstürme.
-- Rot markiert die Gefahr. Verlasse die Sturmspur seitlich, weiche dem Schwertsektor aus und halte Abstand zum Bodenangriff. Bei Kreisen mit Strahlen folgen Plasmakugeln entlang der markierten Richtungen. Nutze die Lücken oder das kurze Schutzfenster des Dashs.
+- Bodenwarnungen sind zunächst aus. Sie lassen sich im Pausenmenü umschalten. Vor dem Sturm geht Vorath in die Knie. Weiche seitlich aus. Ein Lichtblitz auf der Klinge kündigt einen Schwung an, ein Funkenwirbel am Schwert den Bodenhieb. Glutpunkte um die Rüstung zeigen die Flugrichtungen der Schockwelle.
 - Ein Sieg ist auch als Kern möglich. Es gibt keinen Fortschrittsverlust außerhalb des aktuellen Versuchs.
 
 ## Aufbau
@@ -30,6 +30,7 @@ Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und sch
 | index.html, style.css | Deutsche Menüs, HUD-Umgebung, responsive Touchflächen |
 | main.js | Titelgrafik, Zustandswechsel, Eingabegeräte und Hauptschleife |
 | game/combat.js | Simulation in Schritten von 1/120 Sekunde, Kollisionsprüfung, Bossmuster, Effekte und Schaden |
+| game/effects.js | Plasmaspuren, Vorzeichen, Schwertbögen, Einschläge und Funken |
 | game/render.js | Canvas, Koordinaten, Warnflächen, Figuren und Lebensanzeigen |
 | game/sprites.js | Illustrationen mit vier Blickrichtungen inklusive gespiegelter Seitenansicht, eigenen Lauf-, Dash- und Angriffsposen und einer in Canvas gezeichneten Plasmaflamme. |
 | game/audio.js | Kurze synthetische Klänge über Web Audio |
@@ -43,7 +44,7 @@ Die Wegstrecke steuert die Schrittfolge. Im Stand bewegen sich Helm und Brustpan
 
 ## Grenzen und Tests
 
-Ein Kampf, eine Waffe und eine Arena. Keine Speicherung, Musik, Gamepad-Unterstützung oder weiteren Run-Systeme. Trefferzonen sind geometrisch vereinfacht. Die Arena passt sich dem Seitenverhältnis an. Beim Wechsel zwischen Hoch- und Querformat pausiert der Kampf. Auf kleinen Displays können die transparenten Bedienelemente Teile des Spielfelds überdecken.
+Ein Kampf, eine Waffe und eine Arena. Nur die Einstellung für Bodenwarnungen wird nach Möglichkeit gespeichert. Keine Spielstandspeicherung, Musik, Gamepad-Unterstützung oder weiteren Run-Systeme. Trefferzonen sind geometrisch vereinfacht. Die Arena passt sich dem Seitenverhältnis an. Beim Wechsel zwischen Hoch- und Querformat pausiert der Kampf. Auf kleinen Displays können die transparenten Bedienelemente Teile des Spielfelds überdecken.
 
 Geprüft in Chrome unter Windows mit Desktop-Eingaben, simulierter Touch-Bedienung, Smartphone- und Tablet-Auflösungen sowie automatisierten Kampfabläufen für Niederlage, Sieg und Neustart. Keine Tests auf physischen Mobilgeräten oder in Safari. Vollbild hängt von der Browserunterstützung ab.
 

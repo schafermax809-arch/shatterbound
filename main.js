@@ -4,7 +4,19 @@ function clear(){
  keys.clear();sticks={};shoot=queued=false
  for(let id of ['move','aim'])$(id).firstChild.style.transform=''
 }
+let showZones=false
+try{showZones=localStorage.getItem('shatterbound.guides')==='on'}catch{}
+function guideLabel(){
+ $('guides').textContent='Bodenwarnungen '+(showZones?'an':'aus')
+ $('guides').setAttribute('aria-pressed',String(showZones))
+}
+$('guides').onclick=()=>{
+ showZones=!showZones;guideLabel();sound('ui')
+ try{localStorage.setItem('shatterbound.guides',showZones?'on':'off')}catch{}
+}
+guideLabel()
 function screen(next){
+ $('guides').hidden=next!=='pause'
  mode=next;clear()
  let home=mode==='home'||mode==='help'
  document.body.classList.toggle('play',!home)

@@ -7,7 +7,7 @@ const maxHP=640, cooldown=1.15
 function reset(){
  p={x:W*.5,y:H*.74,hp:5,immune:0,cd:0,dash:0,fire:0,a:-Math.PI/2,walk:0}
  b={x:W*.5,y:H*.34,hp:maxHP,phase:1,step:0,a:Math.PI/2,walk:0,flash:0}
- shots=[];fx=[];time=stop=shake=banner=0
+ effects=[];shots=[];fx=[];time=stop=shake=banner=0
  state('seek',1.25)
 }
 function state(kind,duration){b.kind=kind;b.left=b.duration=duration}
@@ -24,7 +24,7 @@ function bounds(o,r){
 }
 function hurt(){
  if(p.immune>0||p.dash>0||b.kind==='dead')return
- p.hp--;p.immune=p.hp===0?1.55:.86
+ effect("hurt",p,.3);p.hp--;p.immune=p.hp===0?1.55:.86
  shake=8;stop=.075
  burst(p,'#94eaff',18)
  if(p.hp===0){
@@ -58,18 +58,18 @@ function player(dt,input){
  }
  if(p.dash){
   if(!fx.length||time-p.trail>.018||!p.trail){
-   fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p.hp?77:38,a:p.a});p.trail=time
+   effect("dash",p,.18,p.dir);fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p.hp?77:38,a:p.a});p.trail=time
   }
-  move(p,p.dir,dt*850)
+  move(p,p.dir,dt*810)
  }else if(n){
-  const oldX=p.x,oldY=p.y;move(p,Math.atan2(y,x),Math.min(1,n)*dt*(p.hp?184:227))
+  const oldX=p.x,oldY=p.y;move(p,Math.atan2(y,x),Math.min(1,n)*dt*(p.hp?170:210))
   bounds(p,p.hp?11:7);stride(p,oldX,oldY,67)
  }
  bounds(p,p.hp?11:7)
  if(fire&&!p.fire&&b.kind!=='dead'){
-  let s={x:p.x,y:p.y,a:aim,dmg:p.hp?6:5}
+  let s={x:p.x,y:p.y,born:time,a:aim,dmg:p.hp?6:5}
   move(s,aim,15);shots.push(s);burst(s,'#71faff',4,60)
-  p.fire=p.hp?.145:.12;sound('fire')
+  p.fire=p.hp?.16:.13;sound('fire')
   if(!p.dash)move(p,aim,-1.15)
  }
 }
@@ -77,11 +77,11 @@ function impact(s){
  if(b.kind==='break'||b.kind==='dead'||b.kind==='lost')return
  let guard=b.kind==='guard'
  b.hp=Math.max(0,b.hp-(guard?1:s.dmg))
- b.flash=.058;burst(s,guard?'#ffc676':'#89ecff',7);sound(guard?'block':'hit')
+ effect(guard?"block":"hit",s,.18,s.a);b.flash=.042;burst(s,guard?'#ffc676':'#89ecff',7);sound(guard?'block':'hit')
  if(!b.hp){
-  state('dead',1.1);burst(b,'#ffaa64',90,260);shake=12;sound('win');shots=[]
+  effect('break',b,.88);state('dead',1.1);burst(b,'#ffaa64',90,260);shake=12;sound('win');shots=[]
  }else if(b.phase===1&&b.hp<=maxHP/2){
-  b.phase=2;b.step=0;state('break',1.32);shake=9;stop=.09
+  b.phase=2;b.step=0;effect('break',b,.62);state('break',1.32);shake=9;stop=.09
   shots=[];burst(b,'#eda465',60,250);sound('break');announce('PHASE II · EIDBRUCH')
  }
 }
@@ -91,8 +91,8 @@ function windup(k){
  if(k==='guard'){state(k,1.05);sound('block');return}
  b.attack=k
  b.range=k==='charge'?Math.min(dist(p,b)+82,510):k==='swing'?146:k==='slam'?135:82
- state('warn',({charge:.84,swing:.63,slam:.9,wave:.84})[k]*(b.phase===2?.78:1))
- sound('warn')
+ state('warn',({charge:1.12,swing:.92,slam:1.16,wave:1.12})[k]*(b.phase===2?.84:1))
+ sound(k)
 }
 function inZone(){
  let d=dist(b,p)
@@ -109,7 +109,7 @@ function boss(dt){
   b.a=angle(b,p)
   if(d>69){
    const x=b.x,y=b.y
-   move(b,b.a,dt*(fast?121:68));bounds(b,37);stride(b,x,y,53)
+   move(b,b.a,dt*(fast?101:59));bounds(b,37);stride(b,x,y,53)
   }
   if(done){
    let seq=patterns[b.phase],k=seq[b.step++%seq.length]
@@ -120,26 +120,26 @@ function boss(dt){
  case 'warn':
   if(done){
    shake=5;sound('strike')
-   if(b.attack==='charge')state('rush',b.range/(fast?760:620))
+   if(b.attack==='charge')state('rush',b.range/(fast?570:455))
    else{
     if(inZone())hurt()
     if(p.hp<0)return
-    state('strike',.24)
+    effect(b.attack,b,b.attack==='swing'?.36:.55,b.a,b.range);state('strike',.32)
     if(b.attack==='wave'){
      for(let i=0;i<(fast?14:10);i++)
-      shots.push({enemy:true,x:b.x,y:b.y,a:b.a+i*tau/(fast?14:10)})
+      shots.push({enemy:true,born:time,x:b.x,y:b.y,a:b.a+i*tau/(fast?14:10)})
     }
     burst(b,'#ff8154',30,250)
    }
   }
   break
  case 'rush':
-  move(b,b.a,Math.min(dt,b.left+dt)*(fast?760:620));bounds(b,37);b.lastMove=time;b.walk+=dt*19
+  move(b,b.a,Math.min(dt,b.left+dt)*(fast?570:455));bounds(b,37);b.lastMove=time;b.walk+=dt*15;if(!b.spark||time-b.spark>.04){effect("rush",b,.22,b.a);b.spark=time}
   if(dist(p,b)<44)hurt()
   if(p.hp<0)return
-  if(done)state('rest',fast?.21:.44)
+  if(done)state('rest',fast?.32:.52)
   break
- case 'strike':if(done)state('rest',fast?.18:.42);break
+ case 'strike':if(done)state('rest',fast?.26:.48);break
  case 'rest':case 'break':if(done)state('seek',fast?.38:.66);break
  }
  bounds(b,37)
@@ -149,7 +149,7 @@ function boss(dt){
 }
 function tick(dt,input){
  if(stop>0){stop-=dt;return}
- time+=dt;banner-=dt;shake=Math.max(0,shake-34*dt)
+ time+=dt;effects=effects.filter(e=>time-e.born<e.life);banner-=dt;shake=Math.max(0,shake-34*dt)
  fx=fx.filter(f=>{
   if(!f.ghost){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=dt*180}
   return (f.t-=dt)>0
@@ -158,7 +158,7 @@ function tick(dt,input){
  boss(dt)
  for(let i=shots.length-1;i>=0;i--){
   let s=shots[i]
-  move(s,s.a,dt*(s.enemy?(b.phase===2?218:173):615))
+  move(s,s.a,dt*(s.enemy?(b.phase===2?170:135):560))
   if(s.enemy&&dist(s,p)<(p.hp?17:13)){
    shots.splice(i,1);hurt()
    if(p.hp<0){shots=[];break}

@@ -75,14 +75,6 @@ function drawActor(o){
    shift=-9*load
    tilt=-sign*load*(b.attack==='charge'?.07:.15)
    y+=(b.attack==='charge'?5:-2)*load
-   if(t>.18&&b.attack!=='charge'){
-    const glowX=x+shift*ax,glowY=y-54
-    orb(glowX,glowY,22+t*22,'#ff762e9c')
-    for(let i=0;i<6;i++){
-     const a=i*tau/6+time*5,r=(1-t)*42
-     orb(glowX+Math.cos(a)*r,glowY+Math.sin(a)*r*.55,4,'#ffbe74')
-    }
-   }
   }else if(b.kind==='rush'){
    tilt+=ax*.19;shift=6
   }else if(b.kind==='strike'){
@@ -111,7 +103,7 @@ function drawActor(o){
   if(p.immune>0&&Math.floor(time*15)%2)ctx.globalAlpha=.48
  }
  ctx.save();ctx.translate(x,y);ctx.rotate(tilt)
- if(enemy&&b.flash>0)ctx.filter='brightness(1.65)'
+ if(enemy&&b.flash>0)ctx.filter='brightness(1.33)'
  ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
  ctx.restore()
  if(!enemy&&p.fire>0&&!p.dash){
@@ -174,7 +166,8 @@ function render(){
  ctx.translate(Math.round((Math.random()-.5)*shake),Math.round((Math.random()-.5)*shake))
  ctx.drawImage(arena,0,0,W,H)
  for(let x of [.04,.96])for(let y of [.275,.69])orb(W*x,H*y,52+Math.sin(time*12)*5,'#ff792b64')
- zone()
+ if(showZones)zone()
+ drawEffects(true)
  for(let f of fx){
   ctx.globalAlpha=Math.min(1,f.t*5)
   if(f.ghost){ctx.globalAlpha*=.52;ctx.drawImage(f.ghost,f.x-f.size/2,f.y-f.size/2,f.size,f.size);orb(f.x,f.y,30,'#00cbff')}
@@ -186,22 +179,8 @@ function render(){
  }
  ctx.globalAlpha=1
  if(p.y<b.y){drawActor(p);drawActor(b)}else{drawActor(b);drawActor(p)}
- for(let s of shots){
-  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a)
-  orb(0,0,24,s.enemy?'#ff301a':'#008fff')
-  ctx.fillStyle=s.enemy?'#ff6028':'#23cdff'
-  ctx.fill(new Path2D('M-25 0 Q7 -14 8 0 Q7 14 -25 0'))
-  ctx.fillStyle=s.enemy?'#ffedab':'white'
-  ctx.fill(new Path2D('M-14 0 Q5 -8 6 0 Q5 8 -14 0'));ctx.restore()
- }
- if(b.kind==='strike'&&b.attack==='swing'){
-  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a+1.52-3.04*b.left/b.duration)
-  ctx.beginPath();ctx.arc(0,0,134,-.95,0)
-  ctx.lineWidth=9;ctx.strokeStyle='#ffae57';ctx.stroke()
-  ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(120,-9);ctx.lineTo(146,0);ctx.lineTo(120,7);ctx.closePath()
-  ctx.fillStyle='#fff4cc';ctx.fill();ctx.restore()
- }
+ anticipation()
+ drawEffects(false)
+ for(let s of shots)projectile(s)
  ctx.restore();hud()
 }
-
-
