@@ -1,0 +1,116 @@
+// p is a reference to the current movement/aim target, never a health proxy.
+const soulConfig={allowExit:true,reach:68,swapDelay:1.55}
+class Body {
+ constructor(x,y,hp,radius,speed){
+  Object.assign(this,{x,y,hp,max:hp,radius,speed,a:-Math.PI/2,walk:0,immune:0,
+   dash:0,cast:0,hit:-10,lastMove:-10,heading:0,trail:-1})
+ }
+}
+class Core extends Body {
+ constructor(x,y){
+  super(x,y,2,7,210)
+  this.vessel=null
+  this.path=[]
+  this.weapon=coreCombat
+ }
+}
+class Shell extends Body {
+ constructor(x,y){
+  super(x,y,5,11,170)
+  this.status='empty'
+  this.weapon=shellCombat
+  this.brokenAt=null
+ }
+ get damage(){return !this.hp?'broken':this.hp<=2?'critical':this.hp<5?'cracked':'intact'}
+}
+let azur,shell,bond
+function createPair(){
+ const y=H*.685
+ shell=new Shell(W/2,y)
+ p=azur=new Core(W/2-112,y)
+ bond={started:false,transition:null,ready:0,fire:0,cd:0}
+}
+function endState(){return b.kind==='dead'||b.kind==='lost'}
+function action(){
+ if(endState()||bond.transition||!shell.hp||!azur.hp)return null
+ if(azur.vessel)return soulConfig.allowExit?'Verlassen':null
+ if(dist(azur,shell)>soulConfig.reach)return null
+ return bond.started?'Erneut betreten':'Übernehmen'
+}
+function canSwitch(){return !!action()&&time>=bond.ready&&!p.dash}
+function progress(t=bond.transition){return t?clamp((time-t.start)/t.duration,0,1):0}
+function interact(){
+ if(!canSwitch())return
+ if(azur.vessel){release(false);return}
+ bond.transition={kind:'enter',start:time,duration:bond.started?.48:1.62,x:azur.x,y:azur.y}
+ azur.path=[];azur.cast=0
+ sound('bind')
+}
+function release(shattered){
+ const dir=shattered?angle(b,shell):shell.a
+ const dest={x:shell.x,y:shell.y}
+ move(dest,dir,shattered?78:45);bounds(dest,7)
+ // Near a wall, pick the open direction instead of ejecting into the wall.
+ if(dist(dest,shell)<28){
+  dest.x=shell.x;dest.y=shell.y
+  move(dest,angle(shell,{x:W/2,y:H/2}),44);bounds(dest,7)
+ }
+ azur.vessel=null
+ shell.status=shattered?'broken':'empty'
+ shell.dash=shell.cast=0
+ p=azur
+ azur.x=shell.x;azur.y=shell.y;azur.a=shell.a;azur.path=[]
+ bond.ready=time+soulConfig.swapDelay
+ bond.transition={kind:shattered?'eject':'exit',start:time,duration:shattered?.38:.26,
+  x:shell.x,y:shell.y,dest}
+ if(shattered)azur.immune=1.38
+ else sound('exit')
+}
+function transitionStep(){
+ const t=bond.transition,u=progress()
+ if(t.kind==='enter'){
+  const f=Math.min(1,u/.43),v=f*f*(3-2*f)
+  azur.x=t.x+(shell.x-t.x)*v
+  azur.y=t.y+(shell.y-t.y)*v-16*Math.sin(f*Math.PI)+10*v*(1-u)
+  if(f===1&&!t.lit){
+   t.lit=true;burst(shell,'#79efff',22,96);sound('ignite')
+  }
+  if(u>=1){
+   shell.status='occupied';p=azur.vessel=shell
+   shell.a=azur.a;shell.lastMove=-10;azur.y=shell.y
+   bond.ready=time+soulConfig.swapDelay;bond.transition=null
+   if(!bond.started){
+    bond.started=true;state('seek',1.22)
+   }
+  }
+ }else{
+  const f=t.kind==='eject'?clamp((u-.22)/.78,0,1):u
+  const v=1-(1-f)**2
+  azur.x=t.x+(t.dest.x-t.x)*v;azur.y=t.y+(t.dest.y-t.y)*v-14*Math.sin(Math.PI*f)
+  bounds(azur,azur.radius)
+  if(u>=1)bond.transition=null
+ }
+}
+function breakShell(){
+ shell.brokenAt=time
+ if(azur.vessel)release(true)
+ else{
+  shell.status='broken'
+  if(bond.transition?.kind==='enter')bond.transition=null
+ }
+ burst(shell,'#88faff',37,190);burst(shell,'#ac89eb',16,135)
+ effect('fracture',shell,.52);sound('break');shake=8;stop=.105
+}
+// Both targets remain vulnerable during voluntary transfers. Only a shell
+// occupied at the instant of impact can absorb damage for AZUR.
+function targets(){return azur.vessel?[shell]:shell.hp?[azur,shell]:[azur]}
+function hurt(o){
+ if(!o.hp||o.immune>0||endState()||!bond.started)return
+ o.hp--;o.hit=time;o.immune=.86
+ effect('hurt',o,.26);burst(o,'#94eaff',14)
+ shake=o===p?6:2;stop=o===p?.055:.025
+ if(o===shell&&!shell.hp){breakShell();return}
+ if(o===azur&&!azur.hp){
+  bond.transition=null;shots=[];sound('lose');state('lost',.55);burst(azur,'#00cbff',42,210)
+ }else sound('hurt')
+}

@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), field=$('field'),ctx=field.getContext('2d')
 const arena=new Image()
 arena.src='assets/hall.png'
-let scale,ox,oy
+let scale,ox,oy,stone,uiKey
 function layout(){
  const w=innerWidth,h=innerHeight,portrait=w/h<1.07
  let usable=portrait&&touching?h*.71:h
@@ -12,10 +12,12 @@ function layout(){
  }
  scale=Math.min(playWidth/W,usable/H);ox=(w-W*scale)/2;oy=(usable-H*scale)/2
  if(portrait&&touching)oy+=h*.035
- let r=Math.min(devicePixelRatio,2)
+ // Limit fill rate on high-DPI tablets, preserving the logical arena and input coordinates.
+ let r=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(w*h)))
+ stone=null
  field.width=w*r;field.height=h*r
  ctx.setTransform(scale*r,0,0,scale*r,ox*r,oy*r)
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'
 }
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function label(str,x,y,size,color='#fff',align='center'){
@@ -30,13 +32,14 @@ function direction(a){
  return Math.abs(Math.cos(a))>.707?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2)
 }
 function actor(o){
- const enemy=o===b,type=enemy?b.phase+1:p.hp?1:0
+ const enemy=o===b,type=enemy?b.phase+1:o===shell?1:0
  const moving=time-(o.lastMove??-1)<.06
  const dir=direction(enemy?o.a:o.dash?o.dir:moving?o.heading:o.a)
  if(!type)return getPose(0,0,Math.floor(time*15)%8)
  if(!enemy&&p.dash)return getPose(1,dir,3)
  if(enemy){
   const progress=1-o.left/o.duration
+  if(o.kind==='dormant')return getPose(type,0,5)
   if(o.kind==='warn'&&progress>.14)return getPose(type,dir,o.attack==='charge'?4:3)
   if(o.kind==='strike'||o.kind==='dead'||o.kind==='break'&&progress<.45)return getPose(type,dir,4)
   if(o.kind==='rest'&&progress<.46)return getPose(type,dir,4)
@@ -51,8 +54,8 @@ function actor(o){
  return getPose(type,dir,5+Math.floor(time*(enemy?6:8))%12)
 }
 function drawActor(o){
- const enemy=o===b,core=!enemy&&!p.hp,sz=enemy?165:core?38:77
- if(!enemy&&p.hp<0)return
+ const enemy=o===b,core=o===azur,sz=enemy?165:77
+ if(core){drawCore();return}
  let x=o.x,y=o.y,tilt=0
  const facing=direction(enemy?o.a:o.heading??o.a),sign=facing===1?-1:1
  const moving=time-(o.lastMove??-1)<.06
@@ -60,8 +63,7 @@ function drawActor(o){
  ctx.save()
  ctx.fillStyle='#030511aa';ctx.beginPath()
  ctx.ellipse(x,y+sz*.35,sz*.30,sz*.074,0,0,tau);ctx.fill()
- if(core)y+=3*Math.sin(time*7)
- if(moving&&!core){
+ if(moving){
   const lift=-Math.cos(2*step)
   y+=(enemy?2.2:3.3)+(enemy?3.5:2.4)*lift
   x+=(enemy?2.7:1.6)*Math.sin(step)
@@ -91,7 +93,7 @@ function drawActor(o){
   if(b.phase===2)orb(x,y,86,'#ff401e99')
   if(b.flash>0){x-=ax*b.flash*30;y-=ay*b.flash*30}
  }else{
-  orb(x,y,43,core?'#00ceffef':'#006dff88')
+  orb(x,y,43,'#006dff88')
   ctx.save();ctx.translate(x,y);ctx.rotate(p.a)
   ctx.fillStyle='#bcffff';ctx.fill(new Path2D('M33 -5 L42 0 L33 5 L36 0Z'));ctx.restore()
   if(p.dash){tilt=.19*Math.cos(p.dir);y+=4}
@@ -105,9 +107,25 @@ function drawActor(o){
  ctx.save();ctx.translate(x,y);ctx.rotate(tilt)
  if(enemy&&b.flash>0)ctx.filter='brightness(1.33)'
  ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
+ if(!enemy){
+  if(time-shell.hit<.42){
+   ctx.save();ctx.globalAlpha*=1-(time-shell.hit)/.42
+   arcLight(9+(time-shell.hit)*79,0,tau,'#88f8ff',1.8);ctx.restore()
+  }
+  fissures(shell.damage)
+  armorLight(1,true,direction(p.dash?p.dir:moving?p.heading:p.a))
+  if(p.cast){
+   ctx.rotate(p.a-tilt)
+   const kick=clamp(p.cast/.16,0,1)
+   ctx.translate(11-kick*3,3)
+   ctx.fillStyle='#192137';ctx.fill(new Path2D('M0 -4L10 -5L16 -2V2L10 5L0 4Z'))
+   stroke(new Path2D('M1 -3L10 -4L15 -2M1 3L10 4L15 2'),'#ddc6a5',1.6)
+   stroke(new Path2D('M3 0H16'),'#92fcff',2)
+  }
+ }
  ctx.restore()
  if(!enemy&&p.cast>0&&!p.dash){
-  const muzzle=core?12:21
+  const muzzle=21
   orb(x+muzzle*Math.cos(p.a),y+muzzle*Math.sin(p.a),8+80*p.cast,'#71faff')
  }
  if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-73,15,'#ffdfa0')
@@ -119,7 +137,7 @@ function zone(){
  let active=b.kind!=='warn',r=b.range,k=b.attack
  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a)
  ctx.beginPath()
- if(k==='charge'){
+ if(k==='thrust'){ctx.rect(0,-32,r,64)}else if(k==='charge'){
   let len=b.kind==='rush'?b.left/b.duration*r:r
   ctx.roundRect(-44,-44,len+88,88,44)
  }else if(k==='swing'){
@@ -128,7 +146,7 @@ function zone(){
  ctx.fillStyle=active?'#ff8e5177':'rgba(255,45,46,'+(.14+.27*(1-b.left/b.duration))+')'
  ctx.fill();ctx.strokeStyle=active?'#ffefb0':'#ff6756';ctx.lineWidth=active?6:2;ctx.stroke()
  if(!active&&k==='wave'){
-  let count=b.phase===1?10:14
+  let count=b.phase===1?10:12
   for(let i=0;i<count;i++){rect(85,-2,32,4,'#ffa478');ctx.rotate(tau/count)}
  }
  if(!active&&k==='charge'){
@@ -139,32 +157,77 @@ function zone(){
  ctx.restore()
 }
 function hud(){
- const narrow=W<700,bar=narrow?280:402,cx=W/2,top=14
- rect(12,7,narrow?136:182,65,'#090d20e0')
- label(p.hp>0?'HÜLLE':'KERN · 1 LP',22,24,14,'#ebeaff','left')
- for(let i=0;i<5;i++)rect(22+i*(narrow?23:32),30,narrow?20:29,9,p.hp===0&&i===0?'#64eaff':i<p.hp?'#b39aff':'#3e394d')
- label('◆ AZUR',22,59,14,p.hp<0?'#aaa':'#65edff','left')
- label('»',narrow?90:108,59,18,'#c7a2ff')
- rect(narrow?101:120,50,narrow?36:62,7,'#443562')
- rect(narrow?101:120,50,(narrow?36:62)*(1-p.cd/cooldown),7,'#7adfff')
- rect(cx-bar/2-9,7,bar+18,51,'#090917e3')
- label('VORATH   ·   '+(b.phase===1?'I':'II'),cx,top+12,16,'#ffe0c5')
- rect(cx-bar/2,33,bar,13,'#422137')
- rect(cx-bar/2,33,bar*b.hp/maxHP,13,'#d33e54')
- rect(cx-bar/2,33,bar*b.hp/maxHP,3,'#ff907a')
- rect(cx-1,31,2,17,'#ffc68d')
- if(banner>0){
-  rect(cx-161,73,322,32,'#08091ce3')
-  label(notice,cx,95,18,b.phase===2&&notice.startsWith('PHASE')?'#ffad85':'#82faff')
+ const narrow=W<700,cx=W/2,bar=narrow?228:350
+ const status=shell.hp===0?'Zerstört':azur.vessel?'Aktiv':'Unbesetzt'
+ const w=narrow?180:218
+ ctx.save()
+ rect(10,6,w,71,'#060c1de3')
+ rect(10,6,2,34,'#4de6ff');rect(10,42,2,35,'#c7a2ff')
+ label('AZUR',20,23,15,'#7fefff','left')
+ label(azur.vessel?'Gebunden':'Kernform',w,23,14,'#dcf8ff','right')
+ label('HÜLLE',20,56,15,'#d7c1ff','left')
+ label(status,w,56,14,'#e1d7f0','right')
+ for(const [o,y,col] of [[azur,28,'#56e7fb'],[shell,62,shell.damage==='critical'?'#ff946d':'#b89cf4']]){
+  const n=(w-17)/o.max
+  for(let i=0;i<o.max;i++){
+   rect(20+i*n,y,n-3,8,i<o.hp?col:'#3e394d')
+   if(i<o.hp)rect(20+i*n,y,n-3,2,'#ffffff87')
+  }
  }
- $('dash').style.opacity=p.cd?'.54':'1'
- $('dash').textContent=p.cd?p.cd.toFixed(1):'»'
+ rect(11,79,w-1,4,'#352946')
+ rect(11,79,(w-1)*(1-bond.cd/cooldown),4,'#b991ff')
+ if(bond.started){
+  rect(cx-bar/2-9,7,bar+18,51,'#090917e3')
+  label('VORATH   ·   '+(b.phase===1?'I':'II'),cx,26,16,'#ffe0c5')
+  rect(cx-bar/2,33,bar,13,'#422137')
+  rect(cx-bar/2,33,bar*b.hp/maxHP,13,'#d33e54')
+  rect(cx-bar/2,33,bar*b.hp/maxHP,3,'#ff907a')
+  rect(cx-1,31,2,17,'#ffc68d')
+  if(banner>0)label(notice,cx,74,15,'#ffccaf')
+ }else{
+  label('S O U L B O U N D',cx,39,17,'#fce4b5')
+ }
+ const next=action(),ready=canSwitch()
+ let hint=''
+ if(!bond.started){
+  if(!bond.transition)hint=next?(touching?'Schild antippen · Übernehmen':'[ E ]   Hülle übernehmen'):'Nähere dich der leeren Rüstung'
+ }else if(!touching&&!bond.transition&&shell.hp&&soulConfig.allowExit){
+  if(next)hint='[ E ]   '+next+(time<bond.ready?'   '+(bond.ready-time).toFixed(1)+' s':'')
+ }
+ if(hint){
+  const n=narrow?18:16,y=H*.946
+  const length=hint.length*n*.56+28
+  rect(cx-length/2,y-22,length,32,'#080c1eef')
+  label(hint,cx,y,n,ready?'#9cf8ff':'#fae2ba')
+ }
+ ctx.restore()
+ const dashText=bond.cd?bond.cd.toFixed(1):'»'
+ const key=[shell.status,next,ready,dashText,bond.started,soulConfig.allowExit].join('|')
+ if(uiKey===key)return
+ uiKey=key
+ const button=$('bind')
+ button.hidden=!shell.hp||(!soulConfig.allowExit&&bond.started)
+ button.disabled=!ready
+ button.classList.toggle('leave',!!azur.vessel)
+ const title=next||(azur.vessel?'Verlassen':bond.started?'Erneut betreten':'Übernehmen')
+ button.setAttribute('aria-label',title);button.title=title
+ $('dash').style.opacity=bond.cd?'.54':'1'
+ $('dash').textContent=dashText
 }
+
 function render(){
  ctx.clearRect(-ox/scale,-oy/scale,innerWidth/scale,innerHeight/scale)
  ctx.save()
  ctx.translate(Math.round((Math.random()-.5)*shake),Math.round((Math.random()-.5)*shake))
- ctx.drawImage(arena,0,0,W,H)
+ if(!stone){
+  stone=document.createElement('canvas')
+  const ratio=ctx.getTransform().a
+  stone.width=Math.round(W*ratio);stone.height=Math.round(H*ratio)
+  const floor=stone.getContext('2d')
+  floor.imageSmoothingQuality='high'
+  floor.drawImage(arena,0,0,stone.width,stone.height)
+ }
+ ctx.drawImage(stone,0,0,W,H)
  for(let x of [.04,.96])for(let y of [.275,.69])orb(W*x,H*y,52+Math.sin(time*12)*5,'#ff792b64')
  if(showZones)zone()
  drawEffects(true)
@@ -178,6 +241,7 @@ function render(){
   }
  }
  ctx.globalAlpha=1
+ if(!azur.vessel)vacant()
  if(p.y<b.y){drawActor(p);drawActor(b)}else{drawActor(b);drawActor(p)}
  anticipation()
  drawEffects(false)

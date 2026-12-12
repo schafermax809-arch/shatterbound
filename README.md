@@ -1,54 +1,81 @@
-# SHATTERBOUND · Vorath, der Eidbrecher
+# SHATTERBOUND · SOULBOUND 0.8
 
-Spielbarer Bosskampf für einen Spieler. ZIP vollständig entpacken und **index.html** in einem aktuellen Browser öffnen. Die Ordnerstruktur beibehalten. Es gibt keinen Build-Schritt und keine externen Laufzeitabhängigkeiten.
+[Im Browser spielen](https://schafermax809-arch.github.io/shatterbound/?v=8)
 
-Für GitHub Pages den Inhalt dieses Ordners einschließlich `assets/` und `game/` in das veröffentlichte Verzeichnis legen. Auf iPad und Smartphone die Seite über eine normale Webadresse öffnen. Eine ZIP-Vorschau führt das Spiel nicht aus.
+Du steuerst AZUR, eine frei schwebende Plasmaflamme. Fliege zur leeren Rüstung im Lichtkreis. Drücke **E** oder tippe auf den Schild mit dem Pfeil. Erst wenn die Augen des Helms leuchten und sich der Ritter aufgerichtet hat, beginnt der Kampf gegen Vorath.
 
 ## Steuerung
 
 | Aktion | Tastatur und Maus | Touch |
 | --- | --- | --- |
 | Bewegen | WASD | Linker Stick |
-| Zielen und feuern | Maus bewegen, linke Taste halten | Rechten Stick mittig halten für automatisches Zielen auf Vorath oder in die gewünschte Richtung ziehen |
+| Feuern | Maus zum Zielen, linke Taste halten | Rechten Stick mittig halten für Autoziel oder zum Zielen ziehen |
 | Dash | Leertaste oder Umschalttaste | » antippen |
-| Pause und Fortsetzen | Esc oder Pause oben rechts | Ⅱ und dann Weiter |
-| Neustart nach Kampfende | Erneut kämpfen | Erneut kämpfen |
+| Übernehmen, verlassen, wieder einsteigen | E | Schild mit Pfeil neben dem rechten Stick |
+| Pause | Esc | Ⅱ |
+| Neustart nach Sieg oder Niederlage | Erneut kämpfen | Erneut kämpfen |
 
-Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und schützt währenddessen vor Schaden. Nach 1,15 Sekunden ist er wieder bereit. Der blaue Balken neben » zeigt die Aufladung. Ton und optionales Vollbild lassen sich auf dem Titelbildschirm umschalten.
+Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und lädt 1,15 Sekunden auf. Der dünne violette Balken unter den Lebensanzeigen zeigt den Fortschritt. **Während des Dashs bist du verwundbar.** Weiche dem Sturm seitlich aus und suche bei Schockwellen die Lücken. Bodenwarnungen sind im Pausenmenü zuschaltbar.
 
-Auf dem Spielfeld werden Doppeltipp und Zwei-Finger-Zoom abgefangen. Die Sticks und der Dash verwenden weiterhin unabhängige Zeiger.
+## Zwei Körper, ein Spieler
 
-## Kampf
+| Eigenschaft | AZUR | Ritterhülle |
+| --- | --- | --- |
+| Lebenspunkte | 2 | 5 |
+| Bewegungsrate in Arenaeinheiten pro Sekunde | 210 | 170 |
+| Trefferradius | 7 | 11 |
+| Angriff | Plasmakugel, 5 Schaden | Armschiene, 6 Schaden |
+| Schussintervall | 265 ms | 320 ms |
 
-- Bei gehaltenem Feuer schießt die Hülle etwa dreimal pro Sekunde für je 6 Schaden. AZUR feuert etwa 3,75-mal pro Sekunde für je 5 Schaden. Der erste Schuss kommt sofort.
-- Die Ritterhülle hält fünf Treffer aus. Danach platzt sie in Fragmente. AZUR hat einen kurzen Schutzmoment, bewegt sich schneller und feuert kleinere, schnellere Salven. Ein weiterer Treffer beendet den Versuch.
-- Vorath hat 640 Lebenspunkte. In Phase I dämpft sein Schild während BLOCK jeden Treffer auf einen Schadenspunkt. Bei halber Lebensenergie bricht der Schild. Während des Übergangs ist Vorath geschützt. Danach folgen schnellere Angriffe und Doppelstürme.
-- Bodenwarnungen sind zunächst aus. Sie lassen sich im Pausenmenü umschalten. Vor dem Sturm geht Vorath in die Knie. Weiche seitlich aus. Ein Lichtblitz auf der Klinge kündigt einen Schwung an, ein Funkenwirbel am Schwert den Bodenhieb. Glutpunkte um die Rüstung zeigen die Flugrichtungen der Schockwelle.
-- Ein Sieg ist auch als Kern möglich. Es gibt keinen Fortschrittsverlust außerhalb des aktuellen Versuchs.
+AZUR ist in der Hülle geschützt. Die Rüstung bekommt bei vier Punkten Risse und wird bei zwei Punkten kritisch. Beim letzten Treffer fliegt AZUR aus der Rüstung und erhält 1,38 Sekunden Schutz einschließlich der Auswurfanimation. Die Teile bleiben am Boden und blockieren niemanden. AZUR behält genau die Lebenspunkte, die er zuvor hatte.
 
-## Aufbau
+Beim freiwilligen Verlassen fliegt AZUR ein kurzes Stück in Zielrichtung. Die leere Hülle bleibt angreifbar. Zum Wiedereinstieg musst du bis auf 68 Arenaeinheiten heran. Die Wechselpause beträgt 1,55 Sekunden. Schuss- und Dashzeiten laufen über den Wechsel hinweg weiter. Beide Körper bleiben während freiwilliger Übergänge verwundbar. Ein Wechsel heilt keinen von beiden. Eine zerstörte Rüstung kann nicht übernommen werden.
+
+## Vorath lesen
+
+Vorath hat weiterhin 640 Lebenspunkte. Er wählt unter anderem nach Abstand, Randnähe, vorangegangenen Aktionen und Abklingzeiten. In Phase I dämpft sein Schild während BLOCK frontale Treffer auf einen Punkt. Umkreise ihn oder nutze die Pause nach dem Angriff.
+
+- **Sturm** – Vorath duckt sich und zieht Funken hinter sich her. Er verfolgt deine Bewegung zuerst kurz, dann steht die Richtung fest.
+- **Stich** – Eine schmale Lichtspur zeigt die Richtung. Weiche quer zur Klinge aus.
+- **Schwung** – Die Klinge blitzt auf. Weiche zurück oder bewege dich hinter ihn.
+- **Bodenhieb** – Funken sammeln sich am Schwert. Verlasse den Nahbereich.
+- **Schockwelle** – Glutpunkte zeigen die Flugrichtungen der Geschosse.
+
+Bei halber Lebensenergie bricht der Schild. In Phase II kann Vorath nach einer kurzen Verzögerung einen zweiten Angriff ansetzen. Er kündigt ihn erneut an. Nach einer Schockwelle, bei aktiven Feindgeschossen und nahe dem Rand sind keine direkten Ketten vorgesehen.
+
+## Installation und Aufbau
+
+ZIP vollständig entpacken und **index.html** öffnen. Für GitHub Pages den Inhalt des Spielordners samt Unterordnern im veröffentlichten Verzeichnis belassen. Auf iPad und Smartphone den Weblink verwenden. Das Spiel benötigt keinen Build und keine externen Laufzeitbibliotheken.
 
 | Datei | Aufgabe |
 | --- | --- |
-| index.html, style.css | Deutsche Menüs, HUD-Umgebung, responsive Touchflächen |
-| main.js | Titelgrafik, Zustandswechsel, Eingabegeräte und Hauptschleife |
-| game/combat.js | Simulation in Schritten von 1/120 Sekunde, Kollisionsprüfung, Bossmuster, Effekte und Schaden |
-| game/effects.js | Plasmaspuren, Vorzeichen, Schwertbögen, Einschläge und Funken |
-| game/render.js | Canvas, Koordinaten, Warnflächen, Figuren und Lebensanzeigen |
-| game/sprites.js | Illustrationen mit vier Blickrichtungen inklusive gespiegelter Seitenansicht, eigenen Lauf-, Dash- und Angriffsposen und einer in Canvas gezeichneten Plasmaflamme. |
-| game/audio.js | Kurze synthetische Klänge über Web Audio |
-| assets/ | Neu generierte Illustrationen für Titelmotiv, Arena und Figuren (cast.png und motion.webp) |
+| index.html, style.css | Menüs, Hilfetexte und Touch-Bedienung |
+| main.js | Eingaben, Zoomschutz, Pause, Ausrichtung und Hauptschleife |
+| game/entities.js | Core, Shell, Übernahme, freiwilliger Wechsel, Schaden und Auswurf |
+| game/weapons.js | Eigene Angriffsfunktionen und gemeinsame Projektilsimulation |
+| game/combat.js | 120 Simulationsschritte pro Sekunde, Bewegung, Kollisionen und Phasenwechsel |
+| game/boss.js | Gewichtete Auswahl, Schild, Vorwarnung, Kombinationen und Erholung |
+| game/soul-art.js | Leblose Hülle, Aktivierung, Kernlicht, Schäden, Trümmer und Flammenbewegung |
+| game/sprites.js | Zwischengespeicherte Posen, Laufschritte, Atmung und Flammenkonturen |
+| game/effects.js, game/render.js | Effekte, Darstellung, HUD und Interaktionshinweise |
+| game/audio.js | Synthetische Klänge mit Web Audio |
+| assets/ | Bestehende Illustrationen, Bewegungsposen, Arena und Titelmotiv |
+| tests/soulbound.cjs | Wiederholbare Simulationstests ohne Browser |
 
-Die klassischen Skripte laden in der Reihenfolge aus index.html und teilen einen gemeinsamen Gültigkeitsbereich. So funktioniert auch der lokale Start ohne Server. Zum Abstimmen der Schwierigkeit stehen Lebenspunkte, Dash-Zeit und Angriffsmuster in game/combat.js. Die übergebenen Referenzbilder sind nicht enthalten und werden zur Laufzeit nicht benötigt.
+In **game/entities.js** schaltet `soulConfig.allowExit = false` den freiwilligen Wechsel ab. Die erste Übernahme und der Auswurf bei Zerstörung bleiben aktiv. Die klassischen Skripte laden in der Reihenfolge aus index.html. Weitere Körpertypen können eigene Werte und Angriffsfunktionen erhalten.
 
-## Animation
+## Tests und Grenzen
 
-Die Wegstrecke steuert die Schrittfolge. Im Stand bewegen sich Helm und Brustpanzer mit der Atmung. Der Ritter läuft in Bewegungsrichtung, schießt unabhängig davon zum Ziel und geht beim Dash in eine tiefe Haltung. Vorath holt während der roten Vorwarnung aus und schlägt beim Zustandswechsel zu. Das Blatt motion.webp enthält je fünf Posen für drei Ansichten von Ritter, Vorath mit Schild und Vorath ohne Schild. Die rechte Seite ist gespiegelt. Die Laufzyklen sind stilisiert und nutzen pro Ansicht drei gezeichnete Laufposen mit einer wiederkehrenden Zwischenpose.
+Mit Node.js im Spielverzeichnis ausführen
 
-## Grenzen und Tests
+```sh
+node tests/soulbound.cjs
+```
 
-Ein Kampf, eine Waffe und eine Arena. Nur die Einstellung für Bodenwarnungen wird nach Möglichkeit gespeichert. Keine Spielstandspeicherung, Musik, Gamepad-Unterstützung oder weiteren Run-Systeme. Trefferzonen sind geometrisch vereinfacht. Die Arena passt sich dem Seitenverhältnis an. Beim Wechsel zwischen Hoch- und Querformat pausiert der Kampf. Auf kleinen Displays können die transparenten Bedienelemente Teile des Spielfelds überdecken.
+- Zustandsprüfungen für den sicheren Einstieg, getrennte Lebenspunkte, Wechselpause, Reichweite, Beschädigung der leeren Hülle, Abbruch des Wiedereinstiegs bei Zerstörung, Dash-Treffer, Auswurf, Tod und Reset. Einzelne Treffer, Positionen und Timer wurden hierfür gezielt gesetzt.
+- 48 automatisierte Kämpfe mit festen Zufallsfolgen, zwei Arenaformaten und vier Verhaltensweisen. Siege als Hülle und als Kern sowie Folgeangriffe in Phase II traten auf. Diese Ergebnisse sind keine menschlichen Gewinnquoten.
+- Chrome unter Windows mit Tastatur und simulierter Touch-Eingabe. Übernahme, Ausstieg, Wiedereinstieg, gleichzeitige Sticks und Dash, Pause, Ausrichtungswechsel und Neustart wurden geprüft. Für den separaten Test des Siegdialogs wurden Voraths Lebenspunkte gezielt abgesenkt.
+- WebKit mit simuliertem Tablet bei 1024 × 768. Annäherung per Tastatur, Übernahmen, freiwilliger Ausstieg, Dash und Pause über Touch. Doppeltipp ließ den Zoom bei 100 Prozent.
+- Kurze Messungen bei gehaltenem Feuer in Chrome mit simulierten 390 × 844 und 1194 × 834 ergaben jeweils rund 52 Bilder pro Sekunde. Das sind Desktop-Messungen über etwa zwei Sekunden. Es gab keinen Test auf physischer iPad- oder Smartphone-Hardware und keinen Langzeittest.
 
-Geprüft in Chrome unter Windows mit Desktop-Eingaben, simulierter Touch-Bedienung, Smartphone- und Tablet-Auflösungen sowie automatisierten Kampfabläufen für Niederlage, Sieg und Neustart. Doppeltipp, Dash und Pause zusätzlich mit simuliertem iPad in WebKit getestet. Keine Tests auf physischen Mobilgeräten oder in echtem iPad-Safari. Vollbild hängt von der Browserunterstützung ab.
-
-
+Die vorhandenen gezeichneten Ansichten und Laufzyklen sind erhalten. Seitenansichten sind gespiegelt. Die Trefferflächen sind geometrisch vereinfacht. Auf kleinen Displays können die transparenten Bedienelemente Teile der Arena verdecken. Beim Orientierungswechsel pausiert das Spiel. Nur die Einstellung für Bodenwarnungen wird nach Möglichkeit gespeichert.

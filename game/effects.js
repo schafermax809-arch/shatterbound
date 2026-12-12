@@ -19,6 +19,13 @@ function glint(x,y,r,color,angle=0){
 function projectile(s){
  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a)
  const hot=s.enemy,c=hot?'#ff6022':'#23cbff',white=hot?'#fff5b0':'#eeffff'
+ if(s.plasma){
+  ctx.globalCompositeOperation='lighter'
+  orb(0,0,19,'#174dff')
+  ctx.rotate(time*13)
+  arcLight(6,0,4.7,'#66f8ff',2);glint(0,0,7,'white')
+  ctx.restore();return
+ }
  if(hot){
   const grow=clamp((time-s.born-.085)*6,0,1)
   ctx.scale(.3+.7*grow,.3+.7*grow)
@@ -46,7 +53,11 @@ function anticipation(){
  const t=clamp(1-b.left/b.duration,0,1),hot=b.attack==='charge'
  ctx.save();ctx.globalCompositeOperation='lighter'
  ctx.translate(b.x,b.y)
- if(hot){
+ if(b.attack==='thrust'){
+  ctx.rotate(b.a)
+  stroke(new Path2D('M12 0H65'),'#ffbb64',1.7)
+  glint(35+t*32,0,9+t*8,'#ffffb3')
+ }else if(hot){
   ctx.rotate(b.a)
   for(let i=0;i<9;i++){
    const y=(i%2?-1:1)*(9+i*3),x=-30-(time*136+i*17)%48
@@ -56,8 +67,8 @@ function anticipation(){
   }
   glint(32,0,14+12*t,'#ffac51')
  }else if(b.attack==='wave'){
-  for(let i=0;i<(b.phase===1?10:14);i++){
-   const a=b.a+i*tau/(b.phase===1?10:14),r=40+14*t
+  for(let i=0;i<(b.phase===1?10:12);i++){
+   const a=b.a+i*tau/(b.phase===1?10:12),r=40+14*t
    const x=Math.cos(a)*r,y=Math.sin(a)*r
    orb(x,y,11,'#ff4a0aca');glint(x,y,4+4*t,'#ffce87',a)
   }
@@ -88,7 +99,12 @@ function drawEffects(ground){
   ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);ctx.lineCap='round'
   ctx.globalAlpha=Math.min(1,k*2)
   ctx.globalCompositeOperation='lighter'
-  if(e.kind==='swing'){
+  if(e.kind==='thrust'){
+   ctx.globalAlpha=Math.min(1,3*k)
+   ctx.fillStyle='#ff892879'
+   ctx.fill(new Path2D('M25 -18L209 0L25 18L60 0Z'))
+   stroke(new Path2D('M22 0H208'),'#ffdda0',6*k);glint(200,0,k*27,'white')
+  }else if(e.kind==='swing'){
    const r=e.radius,tip=-1.52+3.04*Math.min(1,t*3.1)
    const start=Math.max(-1.52,tip-(1-t)*4)
    for(let i=0;i<4;i++){

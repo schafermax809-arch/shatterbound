@@ -1,3 +1,4 @@
+let useQueued=false
 let touching=matchMedia('(pointer:coarse)').matches, keys=new Set(),sticks={},mouse=null,shoot=false,queued=false
 const controls=$('touch')
 // Safari can recognize native gestures independently of the viewport scale limits.
@@ -27,7 +28,7 @@ function protectGameViewport(){
 }
 protectGameViewport()
 function clear(){
- keys.clear();sticks={};shoot=queued=false
+ useQueued=false;keys.clear();sticks={};shoot=queued=false
  for(let id of ['move','aim'])$(id).firstChild.style.transform=''
 }
 let showZones=false
@@ -53,6 +54,7 @@ function screen(next){
  document.querySelector('h2').textContent=({pause:'Pause',help:'Steuerung',win:'Vorath besiegt',lose:'Kern erloschen'})[mode]||''
  $('again').textContent=({pause:'Weiter',help:'Zurück'})[mode]||'Erneut kämpfen'
  if(home)p=null
+ else if(p&&mode!=='play')render()
 }
 function start(){
  if($('start').disabled)return
@@ -81,6 +83,7 @@ window.addEventListener('keydown',e=>{
   if(mode==='play')pause();else if(['pause','help'].includes(mode))again()
  }else if(e.code==='Enter'&&mode!=='play'&&document.activeElement.tagName!=='BUTTON')again()
  if(mode!=='play')return
+ if(e.code==='KeyE'){useQueued=true;e.preventDefault()}
  keys.add(e.code)
  if(['Space','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();queued=true}
 })
@@ -92,9 +95,9 @@ window.addEventListener('resize',()=>{
   pause()
   let oldW=W,oldH=H,hero=p
   p=null;layout();p=hero
-  for(let o of [p,b,...shots,...fx]){o.x*=W/oldW;o.y*=H/oldH}
-  bounds(p,11);bounds(b,37)
-  if(b.kind==='warn')windup(b.attack)
+  for(let o of [azur,shell,b,...shots,...fx,...effects,...azur.path,...(bond.transition?[bond.transition,bond.transition.dest].filter(Boolean):[])]){o.x*=W/oldW;o.y*=H/oldH}
+  bounds(shell,11);bounds(azur,7);bounds(b,37)
+  if(b.kind==='warn')b.a=angle(b,p)
   mouse=null
  }else layout()
  if(p)render()
@@ -129,14 +132,15 @@ for(let id of ['move','aim']){
   if(sticks[id]?.pid===e.pointerId){delete sticks[id];el.firstChild.style.transform=''}
  }
 }
+$('bind').onpointerdown=()=>{if(canSwitch())useQueued=true}
 $('dash').onpointerdown=()=>queued=true
 function input(){
  let x=+keys.has('KeyD')-keys.has('KeyA')+(sticks.move?.x||0)
  let y=+keys.has('KeyS')-keys.has('KeyW')+(sticks.move?.y||0)
  let a=sticks.aim,aim=angle(p,mouse||b)
  if(a)aim=Math.hypot(a.x,a.y)<.45?angle(p,b):Math.atan2(a.y,a.x)
- let dash=queued;if(stop<=0)queued=false
- return {x,y,aim,fire:shoot||!!a,dash}
+ let dash=queued,use=useQueued;if(stop<=0){queued=false;useQueued=false}
+ return {x,y,aim,fire:shoot||!!a,dash,use}
 }
 let last=performance.now(),acc=0
 function loop(now){
@@ -145,7 +149,7 @@ function loop(now){
   if(mode==='play')tick(1/120,input())
   acc-=1/120
  }
- if(p)render()
+ if(p&&mode==='play')render()
  requestAnimationFrame(loop)
 }
 layout()

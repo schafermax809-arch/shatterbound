@@ -55,3 +55,12 @@ strong{color:#79eaff}#tips p{color:#c6bbec;font-size:.91em;margin:1.5em 0}
 
 
 #guides{color:#c6c6ed;border:1px solid #736497;font-size:.81em;margin:0 auto 1.4em;min-height:42px}#guides[aria-pressed=true]{color:#ffe1a3;border-color:#deb777}
+
+#bind{position:absolute;pointer-events:auto;right:calc(var(--edge) + var(--size)*1.13);bottom:var(--base);height:calc(var(--size)*.58);width:calc(var(--size)*.58);padding:0;border-radius:50%;border:2px solid #90f4ff;background:#133059e8;color:#adfaff}
+#bind svg{width:63%}
+#bind.leave{color:#edd3ff;border-color:#c49bea;background:#392650db}
+#bind.leave #arrow{transform:rotate(180deg);transform-origin:center}
+#bind:disabled{opacity:.36}
+#bind:not(:disabled):not(.leave){box-shadow:0 0 18px #3ad9ff99}
+@media(max-aspect-ratio:1/1){#touch{--size:clamp(86px,min(25vw,23vh),154px)}}
+@media(max-height:500px){#tips div{margin:.35em 0}#tips p{margin:.7em 0}}
