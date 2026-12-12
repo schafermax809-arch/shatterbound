@@ -28,10 +28,13 @@ function orb(x,y,r,color){
 }
 function actor(o){
  let dir=Math.abs(Math.cos(o.a))>.707?(Math.cos(o.a)>0?3:1):(Math.sin(o.a)>0?0:2)
- return poses[o===b?b.phase+1:p.hp?1:0][dir][Math.floor(o.walk)%4]
+ const type=o===b?b.phase+1:p.hp?1:0
+ const walking=time-(o.lastMove??-1)<.08
+ const frame=!type?Math.floor(time*10)%8:walking?Math.floor(o.walk*2)%8:8+Math.floor(time*5)%4
+ return getPose(type,dir,frame)
 }
 function drawActor(o){
- let enemy=o===b,core=!enemy&&!p.hp,sz=enemy?120:core?29:51
+ let enemy=o===b,core=!enemy&&!p.hp,sz=enemy?138:core?34:60
  let x=Math.round(o.x),y=Math.round(o.y)
  if(!enemy&&p.hp<0)return
  ctx.save()
@@ -46,10 +49,10 @@ function drawActor(o){
   rect(27,-3,3,7,'#65eaff');rect(30,-1,3,3,'white');ctx.restore()
   if(p.immune>0&&Math.floor(time*15)%2)ctx.globalAlpha=.48
  }
- if(enemy&&b.flash>0)ctx.filter='brightness(2.4)'
+ if(enemy&&b.flash>0)ctx.filter='brightness(1.65)'
  ctx.drawImage(actor(o),x-Math.floor(sz/2),y-Math.floor(sz/2),sz,sz)
  ctx.filter='none'
- if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-61,15,'#ffdfa0')
+ if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-67,15,'#ffdfa0')
  ctx.restore()
 }
 function zone(){
@@ -127,3 +130,4 @@ function render(){
  }
  ctx.restore();hud()
 }
+

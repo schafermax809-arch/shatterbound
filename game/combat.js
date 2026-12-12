@@ -42,12 +42,12 @@ function player(dt,input){
  }
  if(p.dash){
   if(!fx.length||time-p.trail>.018||!p.trail){
-   fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p.hp?51:29,a:p.a});p.trail=time
+   fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p.hp?60:34,a:p.a});p.trail=time
   }
   move(p,p.dir,dt*850)
  }else if(n){
   move(p,Math.atan2(y,x),Math.min(1,n)*dt*(p.hp?184:227))
-  p.walk+=dt*12
+  p.lastMove=time;p.walk+=dt*12
  }
  bounds(p,p.hp?11:7)
  if(fire&&!p.fire&&b.kind!=='dead'){
@@ -91,7 +91,7 @@ function boss(dt){
   return
  case 'seek':case 'guard':
   b.a=angle(b,p)
-  if(d>69){move(b,b.a,dt*(fast?121:68));b.walk+=dt*(fast?10:6)}
+  if(d>69){move(b,b.a,dt*(fast?121:68));b.lastMove=time;b.walk+=dt*(fast?10:6)}
   if(done){
    let seq=patterns[b.phase],k=seq[b.step++%seq.length]
    if((k==='swing'||k==='slam')&&d>156)k=fast?'charge':'wave'
@@ -115,7 +115,7 @@ function boss(dt){
   }
   break
  case 'rush':
-  move(b,b.a,Math.min(dt,b.left+dt)*(fast?760:620));bounds(b,37);b.walk+=dt*19
+  move(b,b.a,Math.min(dt,b.left+dt)*(fast?760:620));bounds(b,37);b.lastMove=time;b.walk+=dt*19
   if(dist(p,b)<44)hurt()
   if(p.hp<0)return
   if(done)state('rest',fast?.21:.44)
@@ -149,4 +149,5 @@ function tick(dt,input){
   }else if(s.x<W*.055||s.x>W*.945||s.y<H*.14||s.y>H*.91)shots.splice(i,1)
  }
 }
+
 

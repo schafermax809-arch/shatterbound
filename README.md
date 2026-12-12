@@ -31,7 +31,7 @@ Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und sch
 | main.js | Titelgrafik, Zustandswechsel, Eingabegeräte und Hauptschleife |
 | game/combat.js | Simulation in Schritten von 1/120 Sekunde, Kollisionsprüfung, Bossmuster, Effekte und Schaden |
 | game/render.js | Canvas, Koordinaten, Warnflächen, Figuren und Lebensanzeigen |
-| game/sprites.js | Eigenständig gezeichnete Pixelgrafiken für AZUR, Hülle und beide Vorath-Phasen. Richtungen und Schrittposen werden beim Laden vorbereitet. |
+| game/sprites.js | Eigenständig gezeichnete Pixelgrafiken für AZUR, Hülle und beide Vorath-Phasen. Vier Richtungen mit je acht Laufbildern und vier Ruheposen werden beim ersten Anzeigen zwischengespeichert. |
 | game/audio.js | Kurze synthetische Klänge über Web Audio |
 | assets/ | Neu generiertes Titelmotiv und Arenabild |
 
@@ -42,3 +42,4 @@ Die klassischen Skripte laden in der Reihenfolge aus index.html und teilen einen
 Ein Kampf, eine Waffe und eine Arena. Keine Speicherung, Musik, Gamepad-Unterstützung oder weiteren Run-Systeme. Trefferzonen sind geometrisch vereinfacht. Die Arena passt sich dem Seitenverhältnis an. Beim Wechsel zwischen Hoch- und Querformat pausiert der Kampf. Auf kleinen Displays können die transparenten Bedienelemente Teile des Spielfelds überdecken.
 
 Geprüft in Chrome unter Windows mit Desktop-Eingaben, simulierter Touch-Bedienung, Smartphone- und Tablet-Auflösungen sowie automatisierten Kampfabläufen für Niederlage, Sieg und Neustart. Keine Tests auf physischen Mobilgeräten oder in Safari. Vollbild hängt von der Browserunterstützung ab.
+
