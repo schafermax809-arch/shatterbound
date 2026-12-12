@@ -16,6 +16,8 @@ Für GitHub Pages den Inhalt dieses Ordners einschließlich `assets/` und `game/
 
 Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und schützt währenddessen vor Schaden. Nach 1,15 Sekunden ist er wieder bereit. Der blaue Balken neben » zeigt die Aufladung. Ton und optionales Vollbild lassen sich auf dem Titelbildschirm umschalten.
 
+Auf dem Spielfeld werden Doppeltipp und Zwei-Finger-Zoom abgefangen. Die Sticks und der Dash verwenden weiterhin unabhängige Zeiger.
+
 ## Kampf
 
 - Bei gehaltenem Feuer schießt die Hülle etwa dreimal pro Sekunde für je 6 Schaden. AZUR feuert etwa 3,75-mal pro Sekunde für je 5 Schaden. Der erste Schuss kommt sofort.
@@ -47,5 +49,6 @@ Die Wegstrecke steuert die Schrittfolge. Im Stand bewegen sich Helm und Brustpan
 
 Ein Kampf, eine Waffe und eine Arena. Nur die Einstellung für Bodenwarnungen wird nach Möglichkeit gespeichert. Keine Spielstandspeicherung, Musik, Gamepad-Unterstützung oder weiteren Run-Systeme. Trefferzonen sind geometrisch vereinfacht. Die Arena passt sich dem Seitenverhältnis an. Beim Wechsel zwischen Hoch- und Querformat pausiert der Kampf. Auf kleinen Displays können die transparenten Bedienelemente Teile des Spielfelds überdecken.
 
-Geprüft in Chrome unter Windows mit Desktop-Eingaben, simulierter Touch-Bedienung, Smartphone- und Tablet-Auflösungen sowie automatisierten Kampfabläufen für Niederlage, Sieg und Neustart. Keine Tests auf physischen Mobilgeräten oder in Safari. Vollbild hängt von der Browserunterstützung ab.
+Geprüft in Chrome unter Windows mit Desktop-Eingaben, simulierter Touch-Bedienung, Smartphone- und Tablet-Auflösungen sowie automatisierten Kampfabläufen für Niederlage, Sieg und Neustart. Doppeltipp, Dash und Pause zusätzlich mit simuliertem iPad in WebKit getestet. Keine Tests auf physischen Mobilgeräten oder in echtem iPad-Safari. Vollbild hängt von der Browserunterstützung ab.
+
 

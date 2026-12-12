@@ -1,5 +1,31 @@
 let touching=matchMedia('(pointer:coarse)').matches, keys=new Set(),sticks={},mouse=null,shoot=false,queued=false
 const controls=$('touch')
+// Safari can recognize native gestures independently of the viewport scale limits.
+// Only cancel default browser behavior. Pointer events still drive both sticks.
+function protectGameViewport(){
+ const options={capture:true,passive:false}
+ const cancel=e=>{if(e.cancelable)e.preventDefault()}
+ for(const type of ['gesturestart','gesturechange','gestureend','dblclick']){
+  document.addEventListener(type,cancel,options)
+ }
+ document.addEventListener('touchmove',e=>{
+  if(e.touches.length>1||e.target.closest('#field,#touch'))cancel(e)
+ },options)
+ // Menu buttons need their normal tap-to-click. Suppress only a repeated tap
+ // at the same spot, never a separate finger lifting from another control.
+ let last=null
+ document.addEventListener('touchend',e=>{
+  if(e.touches.length||e.changedTouches.length!==1){last=null;return}
+  const {clientX:x,clientY:y}=e.changedTouches[0],now=performance.now()
+  const button=e.target.closest('button')
+  if(last&&now-last.at<360&&Math.hypot(x-last.x,y-last.y)<42){
+   if(!button||last.button===button)cancel(e)
+  }
+  last={at:now,x,y,button}
+ },options)
+ document.addEventListener('touchcancel',()=>{last=null},options)
+}
+protectGameViewport()
 function clear(){
  keys.clear();sticks={};shoot=queued=false
  for(let id of ['move','aim'])$(id).firstChild.style.transform=''
@@ -125,3 +151,4 @@ function loop(now){
 layout()
 Promise.all([arena.decode(),cast.decode(),motion.decode()]).then(()=>{$('start').disabled=false})
 requestAnimationFrame(loop)
+
