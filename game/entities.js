@@ -11,7 +11,30 @@ class Core extends Body {
   super(x,y,2,7,210)
   this.vessel=null
   this.path=[]
+  this.flame={lookX:0,lookY:0,joints:Array.from({length:9},()=>({x:0,y:0}))}
   this.weapon=coreCombat
+ }
+}
+// Fixed-step visual state. No impulses are applied to the collision body.
+function animateCore(dt){
+ const f=azur.flame,moving=time-azur.lastMove<.065
+ const dir=azur.dash?azur.dir:azur.heading
+ const aim=azur.cast>0?azur.a:dir
+ const gaze=azur.dash||moving||azur.cast?1:.32
+ const look=azur.dash||moving||azur.cast?aim:Math.sin(time*1.3)*2.5
+ f.lookX+=(Math.cos(look)*gaze-f.lookX)*dt*16
+ f.lookY+=(Math.sin(look)*gaze-f.lookY)*dt*16
+ let x=0,y=0
+ if(!azur.vessel&&(moving||azur.dash)){
+  const speed=azur.dash?1.6:1
+  x=-Math.cos(dir)*speed*1.18
+  y=speed*(.26+.26*Math.sin(dir))
+  if(azur.dash&&Math.sin(dir)<-.65)x=2.92
+ }
+ for(const joint of f.joints){
+  joint.x+=(x-joint.x)*dt*44
+  joint.y+=(y-joint.y)*dt*37
+  x=joint.x;y=joint.y
  }
 }
 class Shell extends Body {

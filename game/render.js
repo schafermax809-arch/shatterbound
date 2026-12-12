@@ -32,10 +32,9 @@ function direction(a){
  return Math.abs(Math.cos(a))>.707?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2)
 }
 function actor(o){
- const enemy=o===b,type=enemy?b.phase+1:o===shell?1:0
+ const enemy=o===b,type=enemy?b.phase+1:1
  const moving=time-(o.lastMove??-1)<.06
  const dir=direction(enemy?o.a:o.dash?o.dir:moving?o.heading:o.a)
- if(!type)return getPose(0,0,Math.floor(time*15)%8)
  if(!enemy&&p.dash)return getPose(1,dir,3)
  if(enemy){
   const progress=1-o.left/o.duration

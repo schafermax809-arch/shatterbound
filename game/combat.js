@@ -49,7 +49,8 @@ function player(dt,input){
  if(p.dash){
   if(time-p.trail>.018){
    effect('dash',p,.18,p.dir)
-   fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:p===shell?77:38,a:p.a})
+   if(p===shell)fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:77,a:p.a})
+   else azur.path.push({x:p.x,y:p.y,t:time})
    p.trail=time
   }
   move(p,p.dir,dt*810)
@@ -90,6 +91,7 @@ function tick(dt,input){
   return (f.t-=dt)>0
  })
  if(!['dead','lost'].includes(b.kind))player(dt,input)
+ animateCore(dt)
  azur.path=azur.path.filter(point=>time-point.t<.19)
  boss(dt)
  if(azur.vessel){azur.x=shell.x;azur.y=shell.y}

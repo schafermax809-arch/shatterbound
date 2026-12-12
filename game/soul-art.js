@@ -64,10 +64,7 @@ function armorLight(power,eyes,dir=0){
  const pulse=Math.sin(time*(critical?17:4)),hit=clamp(1-(time-shell.hit)*3,0,1)
  const side=dir===1?-1:dir===3?1:0
  ctx.save();ctx.globalAlpha*=power
- const x=side*5,y=3
- orb(x,y,12+pulse*2+hit*14,'#24d9ffc9')
- const size=(critical?19:14)+pulse*1.4
- ctx.drawImage(getPose(0,0,Math.floor(time*12)%8),x-size/2,y-size/2,size,size)
+ if(hit>0)orb(side*5,3,7+hit*15,'#24d9ff84')
  if(eyes&&dir!==2){
   ctx.save();ctx.globalCompositeOperation='lighter'
   for(const s of side?[side]:[-1,1]){
@@ -123,30 +120,5 @@ function vacant(){
   arcLight((v-.42)*108,0,tau,'#85efff',2)
   orb(0,0,58,'#00cbffab')
  }
- ctx.restore()
-}
-function drawCore(){
- if(!azur.hp)return
- const t=bond.transition,u=progress()
- if(t?.kind==='enter'&&u>.46)return
- const moving=time-azur.lastMove<.09
- ctx.save()
- for(const point of azur.path){
-  const f=1-(time-point.t)/.19
-  ctx.globalAlpha=f*.53
-  orb(point.x,point.y,13*f,'#21deff')
- }
- ctx.globalAlpha=azur.immune&&Math.floor(time*13)%2?.55:1
- ctx.translate(azur.x,azur.y)
- if(!t){
-  ctx.fillStyle='#0107259c';ctx.beginPath();ctx.ellipse(0,15,12,4,0,0,tau);ctx.fill()
-  if(bond.started){ctx.save();ctx.rotate(azur.a);glint(22,0,3,'#ebffff');ctx.restore()}
- }
- ctx.translate(0,t?0:Math.sin(time*6)*2-2)
- const size=t?.kind==='enter'?38-42*u:t?14+24*u:38
- orb(0,0,size*.94,'#007bffdb')
- const lean=moving?Math.cos(azur.heading):0
- ctx.transform(1,0,lean*.33,1+(moving?.09:0),0,0)
- ctx.drawImage(actor(azur),-size/2,-size/2,size,size)
  ctx.restore()
 }

@@ -1,6 +1,6 @@
-# SHATTERBOUND · SOULBOUND 0.8
+# SHATTERBOUND · SOULBOUND 0.9
 
-[Im Browser spielen](https://schafermax809-arch.github.io/shatterbound/?v=8)
+[Im Browser spielen](https://schafermax809-arch.github.io/shatterbound/?v=9)
 
 Du steuerst AZUR, eine frei schwebende Plasmaflamme. Fliege zur leeren Rüstung im Lichtkreis. Drücke **E** oder tippe auf den Schild mit dem Pfeil. Erst wenn die Augen des Helms leuchten und sich der Ritter aufgerichtet hat, beginnt der Kampf gegen Vorath.
 
@@ -55,8 +55,9 @@ ZIP vollständig entpacken und **index.html** öffnen. Für GitHub Pages den Inh
 | game/weapons.js | Eigene Angriffsfunktionen und gemeinsame Projektilsimulation |
 | game/combat.js | 120 Simulationsschritte pro Sekunde, Bewegung, Kollisionen und Phasenwechsel |
 | game/boss.js | Gewichtete Auswahl, Schild, Vorwarnung, Kombinationen und Erholung |
-| game/soul-art.js | Leblose Hülle, Aktivierung, Kernlicht, Schäden, Trümmer und Flammenbewegung |
-| game/sprites.js | Zwischengespeicherte Posen, Laufschritte, Atmung und Flammenkonturen |
+| game/soul-art.js | Leblose Hülle, Aktivierung, Visierlicht, Schäden und Trümmer |
+| game/azur.js | Freie Flammenbewegung, Blickrichtung, Blinzeln, Funken und Plasmaspur. In der Hülle ist AZUR unsichtbar. |
+| game/sprites.js | Zwischengespeicherte Posen, Laufschritte, Atmung |
 | game/effects.js, game/render.js | Effekte, Darstellung, HUD und Interaktionshinweise |
 | game/audio.js | Synthetische Klänge mit Web Audio |
 | assets/ | Bestehende Illustrationen, Bewegungsposen, Arena und Titelmotiv |

@@ -17,8 +17,7 @@ function getPose(type,dir,frame){
  const c=canvas.getContext('2d')
  c.imageSmoothingQuality='high'
  c.translate(s/2,s/2)
- if(!type)paintCore(c,frame)
- else{
+ {
   const side=dir%2,col=side?1:dir,row=type-1
   if(dir===3)c.scale(-1,1)
   if(frame<5){
@@ -38,19 +37,5 @@ function getPose(type,dir,frame){
  }
  poseCache.set(key,canvas)
  return canvas
-}
-
-// AZUR is drawn from curved flame contours with an independently flickering tip.
-function paintCore(c,frame){
- const f=Math.sin(frame*Math.PI/4)
- function shape(d,color){c.fillStyle=color;c.fill(new Path2D(d))}
- const g=c.createLinearGradient(0,-82,0,82)
- g.addColorStop(0,'#2fbfff');g.addColorStop(.58,'#074afa');g.addColorStop(1,'#52ffff')
- shape(`M-12 -90 Q${42*f} -60 34 -29 Q51 -9 48 -36 C105 41 43 90 -7 84 Q-97 70 -53 -28 Q-48 -8 -40 -5 Q-16 -23 -25 -50 Q-17 -41 -13 -35 Q${24*f} -56 -12 -90`,g)
- shape('M-54 25 Q-56 4 -29 -12 L-29 1 Q8 -18 6 -51 Q37 -24 27 -3 L45 -14 Q74 33 33 62 Q-30 98 -54 25','#69ffff')
- shape('M-43 21 Q-24 -12 7 -5 Q43 -4 45 32 Q40 64 1 66 Q-48 61 -43 21','#10104b')
- c.fillStyle='white';c.shadowBlur=14;c.shadowColor='cyan'
- for(let x of [-18,19]){c.beginPath();c.ellipse(x,28,8,15,0,0,Math.PI*2);c.fill()}
- for(let x of [-62,56])shape(`M${x} ${-46+f*x*.25} l5 10 -5 9 -5 -9Z`,'#bfffff')
 }
 
