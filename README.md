@@ -18,6 +18,7 @@ Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und sch
 
 ## Kampf
 
+- Bei gehaltenem Feuer schießt die Hülle etwa dreimal pro Sekunde für je 6 Schaden. AZUR feuert etwa 3,75-mal pro Sekunde für je 5 Schaden. Der erste Schuss kommt sofort.
 - Die Ritterhülle hält fünf Treffer aus. Danach platzt sie in Fragmente. AZUR hat einen kurzen Schutzmoment, bewegt sich schneller und feuert kleinere, schnellere Salven. Ein weiterer Treffer beendet den Versuch.
 - Vorath hat 640 Lebenspunkte. In Phase I dämpft sein Schild während BLOCK jeden Treffer auf einen Schadenspunkt. Bei halber Lebensenergie bricht der Schild. Während des Übergangs ist Vorath geschützt. Danach folgen schnellere Angriffe und Doppelstürme.
 - Bodenwarnungen sind zunächst aus. Sie lassen sich im Pausenmenü umschalten. Vor dem Sturm geht Vorath in die Knie. Weiche seitlich aus. Ein Lichtblitz auf der Klinge kündigt einen Schwung an, ein Funkenwirbel am Schwert den Bodenhieb. Glutpunkte um die Rüstung zeigen die Flugrichtungen der Schockwelle.

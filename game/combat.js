@@ -3,9 +3,10 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)
 function move(o,a,d){o.x+=Math.cos(a)*d;o.y+=Math.sin(a)*d}
 let W=960,H=540,p,b,shots,fx,time,stop,shake,banner,notice,mode='home'
+const fireInterval={shell:0.32,core:0.265}
 const maxHP=640, cooldown=1.15
 function reset(){
- p={x:W*.5,y:H*.74,hp:5,immune:0,cd:0,dash:0,fire:0,a:-Math.PI/2,walk:0}
+ p={x:W*.5,y:H*.74,hp:5,immune:0,cd:0,dash:0,fire:0,cast:0,a:-Math.PI/2,walk:0}
  b={x:W*.5,y:H*.34,hp:maxHP,phase:1,step:0,a:Math.PI/2,walk:0,flash:0}
  effects=[];shots=[];fx=[];time=stop=shake=banner=0
  state('seek',1.25)
@@ -49,7 +50,7 @@ function stride(o,oldX,oldY,period){
  }
 }
 function player(dt,input){
- for(let k of ['immune','cd','dash','fire'])p[k]=Math.max(0,p[k]-dt)
+ for(let k of ['immune','cd','dash','fire','cast'])p[k]=Math.max(0,p[k]-dt)
  let {x,y,aim,fire,dash}=input,n=Math.hypot(x,y)
  p.a=aim
  if(dash&&!p.cd){
@@ -69,7 +70,9 @@ function player(dt,input){
  if(fire&&!p.fire&&b.kind!=='dead'){
   let s={x:p.x,y:p.y,born:time,a:aim,dmg:p.hp?6:5}
   move(s,aim,15);shots.push(s);burst(s,'#71faff',4,60)
-  p.fire=p.hp?.16:.13;sound('fire')
+  p.fire=p.hp?fireInterval.shell:fireInterval.core
+  p.cast=p.hp?.16:.13
+  sound('fire')
   if(!p.dash)move(p,aim,-1.15)
  }
 }

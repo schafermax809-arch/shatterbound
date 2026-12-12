@@ -47,7 +47,7 @@ function actor(o){
   const frame=[0,1,2,1][beat]
   return getPose(type,dir,frame)
  }
- if(!enemy&&p.fire>0)return getPose(1,dir,4)
+ if(!enemy&&p.cast>0)return getPose(1,dir,4)
  return getPose(type,dir,5+Math.floor(time*(enemy?6:8))%12)
 }
 function drawActor(o){
@@ -95,8 +95,8 @@ function drawActor(o){
   ctx.save();ctx.translate(x,y);ctx.rotate(p.a)
   ctx.fillStyle='#bcffff';ctx.fill(new Path2D('M33 -5 L42 0 L33 5 L36 0Z'));ctx.restore()
   if(p.dash){tilt=.19*Math.cos(p.dir);y+=4}
-  else if(p.fire>0){
-   const kick=clamp((p.fire-.055)/.09,0,1)
+  else if(p.cast>0){
+   const kick=clamp((p.cast-.055)/.09,0,1)
    x-=Math.cos(p.a)*kick*3;y-=Math.sin(p.a)*kick*3
    tilt-=Math.cos(p.a)*kick*.1
   }
@@ -106,9 +106,9 @@ function drawActor(o){
  if(enemy&&b.flash>0)ctx.filter='brightness(1.33)'
  ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
  ctx.restore()
- if(!enemy&&p.fire>0&&!p.dash){
+ if(!enemy&&p.cast>0&&!p.dash){
   const muzzle=core?12:21
-  orb(x+muzzle*Math.cos(p.a),y+muzzle*Math.sin(p.a),8+80*p.fire,'#71faff')
+  orb(x+muzzle*Math.cos(p.a),y+muzzle*Math.sin(p.a),8+80*p.cast,'#71faff')
  }
  if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-73,15,'#ffdfa0')
  ctx.restore()
