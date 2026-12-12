@@ -19,6 +19,7 @@ function glint(x,y,r,color,angle=0){
 function projectile(s){
  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a)
  const hot=s.enemy,c=hot?'#ff6022':'#23cbff',white=hot?'#fff5b0':'#eeffff'
+ if(s.secondary)ctx.scale(.57,.57)
  if(s.plasma){
   ctx.globalCompositeOperation='lighter'
   orb(0,0,19,'#174dff')
@@ -92,14 +93,31 @@ function anticipation(){
 }
 function drawEffects(ground){
  for(const e of effects){
-  const floor=['slam','wave','rush','dash'].includes(e.kind)
+  const floor=['tremor','echo','slam','wave','rush','dash'].includes(e.kind)
   if(floor!==ground)continue
   let t=(time-e.born)/e.life,k=1-t
   if(k<=0)continue
   ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);ctx.lineCap='round'
   ctx.globalAlpha=Math.min(1,k*2)
   ctx.globalCompositeOperation='lighter'
-  if(e.kind==='thrust'){
+  if(e.kind==='echo'||e.kind==='tremor'){
+   const blue=e.kind==='echo',r=e.radius*(blue?1-k**4:1)
+   arcLight(r,0,tau,blue?'#59faff':'#fa352f',blue?k*6:2)
+   for(let j=0;j<21;j++){
+    ctx.rotate(tau/21)
+    glint(r*(blue?1:1-.6*k),0,10,blue?'#85fcff':'#ff9b67',j)
+   }
+  }else if(e.kind==='claw'||e.kind==='backhand'){
+   if(e.kind==='backhand')ctx.scale(1,-1)
+   const tip=-1.57+3.14*Math.min(1,t*3.4)
+   for(let j=0;j<3;j++){
+    const r=e.radius-15*j,start=Math.max(-1.57,tip-4*k)
+    arcLight(r,start,tip,'#ff0a2166',15*k)
+    arcLight(r,start,tip,'#ff7870',5*k)
+    arcLight(r+1,start,tip,'#fffada',2*k)
+    glint(Math.cos(tip)*r,Math.sin(tip)*r,22*k,'#fff6ad',tip+1.57)
+   }
+  }else if(e.kind==='thrust'){
    ctx.globalAlpha=Math.min(1,3*k)
    ctx.fillStyle='#ff892879'
    ctx.fill(new Path2D('M25 -18L209 0L25 18L60 0Z'))

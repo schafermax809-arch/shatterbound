@@ -64,3 +64,22 @@ strong{color:#79eaff}#tips p{color:#c6bbec;font-size:.91em;margin:1.5em 0}
 #bind:not(:disabled):not(.leave){box-shadow:0 0 18px #3ad9ff99}
 @media(max-aspect-ratio:1/1){#touch{--size:clamp(86px,min(25vw,23vh),154px)}}
 @media(max-height:500px){#tips div{margin:.35em 0}#tips p{margin:.7em 0}}
+article{max-height:96dvh;overflow:auto;touch-action:pan-y;padding:1.45em}
+article *{touch-action:pan-y}
+#report{font:400 1em/1.35 system-ui;color:#dcdef6}
+#report p{color:#ebd5a9;margin:.8em auto}
+.stat{display:flex;justify-content:space-between;margin:.32em 0;gap:6px}
+.relic,#report button{display:flex;gap:1em;align-items:center;width:100%;margin:.65em 0;border:1px solid #736497;background:#1a1d37;padding:.7em;text-align:left;font:inherit;text-transform:none;letter-spacing:normal}
+#report button.relic{justify-content:flex-start}
+.relic strong{display:block;color:#ffdea4;font:700 1.16em Georgia;margin-bottom:.18em}
+.relic canvas{width:2.6em;image-rendering:pixelated}
+#report button:disabled{opacity:.5;pointer-events:none}
+#report button:hover{border-color:#ffe498}
+@media(max-height:620px){
+article{width:min(94vw,680px);padding:.7em;font-size:clamp(11px,3.35vh,14px)}
+h2{font-size:1.55em;margin-bottom:.32em}
+#report p,.stat{margin:.22em 0}
+#report button,.relic{padding:.35em .6em;margin:.32em 0;min-height:44px}
+#guides,#back,#again{display:inline-flex;margin:.25em;padding:.65em}
+}
+@media(max-width:390px){article .primary{font-size:.91em}}

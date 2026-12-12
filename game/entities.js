@@ -44,7 +44,7 @@ class Shell extends Body {
   this.weapon=shellCombat
   this.brokenAt=null
  }
- get damage(){return !this.hp?'broken':this.hp<=2?'critical':this.hp<5?'cracked':'intact'}
+ get damage(){return !this.hp?'broken':this.hp<=2?'critical':this.hp<this.max?'cracked':'intact'}
 }
 let azur,shell,bond
 function createPair(){
@@ -56,14 +56,19 @@ function createPair(){
 function endState(){return b.kind==='dead'||b.kind==='lost'}
 function action(){
  if(endState()||bond.transition||!shell.hp||!azur.hp)return null
+ const goal=destination()
+ if(goal)return goal==='reward'?'Relikt wählen':'Tor betreten'
+ if(busy())return null
  if(azur.vessel)return soulConfig.allowExit?'Verlassen':null
  if(dist(azur,shell)>soulConfig.reach)return null
  return bond.started?'Erneut betreten':'Übernehmen'
 }
-function canSwitch(){return !!action()&&time>=bond.ready&&!p.dash}
+function canSwitch(){return !!action()&&(destination()||time>=bond.ready)&&!p.dash}
 function progress(t=bond.transition){return t?clamp((time-t.start)/t.duration,0,1):0}
 function interact(){
  if(!canSwitch())return
+ const goal=destination()
+ if(goal){if(goal==='reward')screen('reward');else travel(goal);return}
  if(azur.vessel){release(false);return}
  bond.transition={kind:'enter',start:time,duration:bond.started?.48:1.62,x:azur.x,y:azur.y}
  azur.path=[];azur.cast=0
@@ -103,7 +108,7 @@ function transitionStep(){
    shell.a=azur.a;shell.lastMove=-10;azur.y=shell.y
    bond.ready=time+soulConfig.swapDelay;bond.transition=null
    if(!bond.started){
-    bond.started=true;state('seek',1.22)
+    bond.started=true
    }
   }
  }else{
@@ -115,7 +120,7 @@ function transitionStep(){
  }
 }
 function breakShell(){
- shell.brokenAt=time
+ run.broken++;shell.brokenAt=time
  if(azur.vessel)release(true)
  else{
   shell.status='broken'
@@ -129,11 +134,13 @@ function breakShell(){
 function targets(){return azur.vessel?[shell]:shell.hp?[azur,shell]:[azur]}
 function hurt(o){
  if(!o.hp||o.immune>0||endState()||!bond.started)return
- o.hp--;o.hit=time;o.immune=.86
+ if(inHall()||busy())return
+ run.taken++;o.hp--;o.hit=time;o.immune=.86
  effect('hurt',o,.26);burst(o,'#94eaff',14)
  shake=o===p?6:2;stop=o===p?.055:.025
- if(o===shell&&!shell.hp){breakShell();return}
+ const shattered=o===shell&&!shell.hp
+ if(shattered)breakShell()
  if(o===azur&&!azur.hp){
   bond.transition=null;shots=[];sound('lose');state('lost',.55);burst(azur,'#00cbff',42,210)
- }else sound('hurt')
+ }else{if(!shattered)sound('hurt');trigger('hurt',o)}
 }

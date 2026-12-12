@@ -3,9 +3,9 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)
 function move(o,a,d){o.x+=Math.cos(a)*d;o.y+=Math.sin(a)*d}
 let W=960,H=540,p,b,shots,fx,time,stop,shake,banner,notice,mode='home'
-const maxHP=640, cooldown=1.15
+const cooldown=1.15
 function reset(){
- createPair();makeBoss()
+ newRun();stone=null
  effects=[];shots=[];fx=[];time=stop=shake=banner=0
 }
 function announce(s){notice=s;banner=1.45}
@@ -39,11 +39,12 @@ function player(dt,input){
  for(const o of [azur,shell])for(const k of ['immune','dash','cast'])o[k]=Math.max(0,o[k]-dt)
  for(const k of ['fire','cd'])bond[k]=Math.max(0,bond[k]-dt)
  if(input.use)interact()
+ if(busy()||mode!=='play')return
  if(bond.transition){transitionStep();return}
  const {x,y,aim,fire,dash}=input,n=Math.hypot(x,y)
  p.a=aim
  if(dash&&!bond.cd){
-  bond.cd=cooldown;p.dash=.155;p.dir=n>.1?Math.atan2(y,x):aim
+  bond.cd=cooldown*run.mods.dash;p.dash=.155;p.dir=n>.1?Math.atan2(y,x):aim
   sound('dash')
  }
  if(p.dash){
@@ -66,34 +67,37 @@ function player(dt,input){
    }
   }
  }
- if(fire&&!bond.fire&&bond.started)p.weapon(p,aim)
+ if(!inHall()&&fire&&!bond.fire&&bond.started)p.weapon(p,aim)
  bounds(p,p.radius)
  if(azur.vessel){azur.x=shell.x;azur.y=shell.y}
 }
 
 function impact(s){
  if(b.kind==='break'||b.kind==='dead'||b.kind==='lost')return
- let guard=isGuarded(s);if(!guard)b.blocked++
+ const before=b.hp
+ let guard=!s.wave&&isGuarded(s);if(!guard)b.blocked++
  b.hp=Math.max(0,b.hp-(guard?1:s.dmg))
+ run.dealt+=before-b.hp;b.hit=time
  effect(guard?"block":"hit",s,.18,s.a);b.flash=.042;burst(s,guard?'#ffc676':'#89ecff',7);sound(guard?'block':'hit')
  if(!b.hp){
   effect('break',b,.88);state('dead',1.1);burst(b,'#ffaa64',90,260);shake=12;sound('win');shots=[]
- }else if(b.phase===1&&b.hp<=maxHP/2){
-  b.phase=2;b.ready={};b.recent=[];effect('break',b,.62);state('break',1.32);shake=9;stop=.09
-  shots=[];burst(b,'#eda465',60,250);sound('break');announce('PHASE II · EIDBRUCH')
+ }else if(b.phase===1&&b.hp<=b.max/2){
+  b.quake=null;b.frenzy=false;b.phase=2;b.ready={};b.recent=[];effect('break',b,.62);state('break',1.32);shake=9;stop=.09
+  shots=[];burst(b,'#eda465',60,250);sound('break');announce('PHASE II · '+encounters[run.scene].phase)
  }
 }
 function tick(dt,input){
  if(stop>0){stop-=dt;return}
- time+=dt;effects=effects.filter(e=>time-e.born<e.life);banner-=dt;shake=Math.max(0,shake-34*dt)
+ run.elapsed+=dt;time+=dt;effects=effects.filter(e=>time-e.born<e.life);banner-=dt;shake=Math.max(0,shake-34*dt)
  fx=fx.filter(f=>{
   if(!f.ghost){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=dt*180}
   return (f.t-=dt)>0
  })
- if(!['dead','lost'].includes(b.kind))player(dt,input)
+ if(busy()){sceneStep();return}
+ if(!endState())player(dt,input)
  animateCore(dt)
  azur.path=azur.path.filter(point=>time-point.t<.19)
- boss(dt)
+ encounter(dt)
  if(azur.vessel){azur.x=shell.x;azur.y=shell.y}
  advanceShots(dt)
 }

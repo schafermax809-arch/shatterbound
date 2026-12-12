@@ -1,9 +1,3 @@
-function makeBoss(){
- b={x:W*.5,y:H*.335,hp:maxHP,phase:1,a:Math.PI/2,walk:0,flash:0,
-  recent:[],ready:{},follow:0,blocked:0,far:0}
- state('dormant',1)
-}
-function state(kind,duration){b.kind=kind;b.left=b.duration=duration}
 function chooseAttack(follow=false){
  const d=dist(b,p),fast=b.phase===2
  const wall=Math.min(p.x-W*.068,W*.932-p.x,p.y-H*.162,H*.878-p.y)
@@ -62,7 +56,7 @@ function strike(){
   b.contacts=new Set();state('rush',b.range/(b.phase===2?543:455));return
  }
  for(const o of targets())if(inZone(o))hurt(o)
- if(endState())return
+ if(endState()||b.kind==='break')return
  effect(b.attack,b,b.attack==='swing'?.36:.55,b.a,b.range);state('strike',.31)
  if(b.attack==='wave'){
   const count=b.phase===1?10:12
@@ -70,15 +64,10 @@ function strike(){
  }
  burst(b,'#ff8154',24,240)
 }
-function boss(dt){
- if(b.kind==='dormant')return
- b.left-=dt;b.flash-=dt
+function vorath(dt){
  const fast=b.phase===2,d=dist(p,b),done=b.left<=0
  b.far=d>230?b.far+dt:0
  switch(b.kind){
- case 'lost':case 'dead':
-  if(done)screen(b.kind==='dead'?'win':'lose')
-  return
  case 'seek':case 'guard':{
   if(b.kind==='seek')b.a=angle(b,p)
   if(d>69){
@@ -110,7 +99,7 @@ function boss(dt){
     b.contacts.add(o);hurt(o)
    }
   }
-  if(endState())return
+  if(endState()||b.kind==='break')return
   if(done||Math.hypot(x-b.x,y-b.y)<dt*100)recover()
   break
  }

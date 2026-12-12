@@ -24,8 +24,7 @@ const pieces=[
  ['M-19 10H0V36H-19Z',-9,24,9,38,1.14,10],
  ['M0 10H19V36H0Z',10,24,36,35,-1.7,13]
 ].map(([d,...data])=>[new Path2D(d),...data])
-function wreckage(){
- const age=time-shell.brokenAt
+function wreckage(age=time-shell.brokenAt){
  ctx.save();ctx.translate(shell.x,shell.y)
  if(age<.12){
   ctx.translate(0,age*55);ctx.rotate(age*2.7);ctx.drawImage(emptyArmor(),-40,-40,80,80)

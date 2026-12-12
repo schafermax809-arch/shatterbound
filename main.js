@@ -44,15 +44,15 @@ $('guides').onclick=()=>{
 guideLabel()
 function screen(next){
  $('guides').hidden=next!=='pause'
- mode=next;clear()
+ mode=next;clear();report(next)
  let home=mode==='home'||mode==='help'
  document.body.classList.toggle('play',!home)
  $('home').hidden=!home;$('pause').hidden=mode!=='play'
  controls.hidden=!touching||mode!=='play'
  $('overlay').hidden=mode==='play'||mode==='home'
- $('tips').hidden=mode!=='help';$('back').hidden=mode==='help'
- document.querySelector('h2').textContent=({pause:'Pause',help:'Steuerung',win:'Vorath besiegt',lose:'Kern erloschen'})[mode]||''
- $('again').textContent=({pause:'Weiter',help:'Zurück'})[mode]||'Erneut kämpfen'
+ $('tips').hidden=mode!=='help';$('back').hidden=['help','reward'].includes(mode)
+ document.querySelector('h2').textContent=({pause:'Pause',help:'Steuerung',reward:'Gabe des Siegels',win:'Zwei Siegel erwacht',lose:'Kern erloschen'})[mode]||''
+ $('again').textContent=({pause:'Weiter',help:'Zurück',reward:'Zur Halle'})[mode]||'Neuer Run'
  if(home)p=null
  else if(p&&mode!=='play')render()
 }
@@ -61,7 +61,7 @@ function start(){
  unlock();sound('ui');mouse=null;p=null;layout();reset();screen('play');render()
 }
 function again(){
- if(mode==='pause')screen('play')
+ if(mode==='pause'||mode==='reward')screen('play')
  else if(mode==='help')screen('home')
  else start()
 }
@@ -80,7 +80,7 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 window.addEventListener('keydown',e=>{
  if(e.repeat)return
  if(e.code==='Escape'){
-  if(mode==='play')pause();else if(['pause','help'].includes(mode))again()
+  if(mode==='play')pause();else if(['pause','help','reward'].includes(mode))again()
  }else if(e.code==='Enter'&&mode!=='play'&&document.activeElement.tagName!=='BUTTON')again()
  if(mode!=='play')return
  if(e.code==='KeyE'){useQueued=true;e.preventDefault()}
@@ -95,9 +95,9 @@ window.addEventListener('resize',()=>{
   pause()
   let oldW=W,oldH=H,hero=p
   p=null;layout();p=hero
-  for(let o of [azur,shell,b,...shots,...fx,...effects,...azur.path,...(bond.transition?[bond.transition,bond.transition.dest].filter(Boolean):[])]){o.x*=W/oldW;o.y*=H/oldH}
+  for(let o of [azur,shell,b,...shots,...fx,...effects,...azur.path,...[b.origin,b.goal,b.quake].filter(Boolean),...(bond.transition?[bond.transition,bond.transition.dest].filter(Boolean):[])]){o.x*=W/oldW;o.y*=H/oldH}
   bounds(shell,11);bounds(azur,7);bounds(b,37)
-  if(b.kind==='warn')b.a=angle(b,p)
+  if(b.kind==='warn'&&run.scene==='vorath')b.a=angle(b,p)
   mouse=null
  }else layout()
  if(p)render()
@@ -139,12 +139,21 @@ function input(){
  let y=+keys.has('KeyS')-keys.has('KeyW')+(sticks.move?.y||0)
  let a=sticks.aim,aim=angle(p,mouse||b)
  if(a)aim=Math.hypot(a.x,a.y)<.45?angle(p,b):Math.atan2(a.y,a.x)
+ if(inHall()&&!mouse&&!a)aim=x||y?Math.atan2(y,x):Math.PI/2
  let dash=queued,use=useQueued;if(stop<=0){queued=false;useQueued=false}
  return {x,y,aim,fire:shoot||!!a,dash,use}
 }
 let last=performance.now(),acc=0
+let slowFrames=0
 function loop(now){
- acc+=Math.min(.065,(now-last)/1000);last=now
+ // Downsample only after sustained pressure. Physics and touch use world units.
+ if(mode==='play'&&pixelBudget>760000){
+  slowFrames=Math.max(0,slowFrames+(now-last>46?1:-1))
+  if(slowFrames>=12){
+   pixelBudget=Math.max(760000,Math.floor(pixelBudget*.55));slowFrames=0;layout()
+  }
+ }
+ acc+=Math.min(.095,(now-last)/1000);last=now
  while(acc>=1/120){
   if(mode==='play')tick(1/120,input())
   acc-=1/120
@@ -153,6 +162,6 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 layout()
-Promise.all([arena.decode(),cast.decode(),motion.decode()]).then(()=>{$('start').disabled=false})
+Promise.all([arena.decode(),cast.decode(),motion.decode(),...Object.values(scenery).map(img=>img.decode())]).then(()=>{$('start').disabled=false})
 requestAnimationFrame(loop)
 

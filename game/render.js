@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id), field=$('field'),ctx=field.getContext('2d')
 const arena=new Image()
 arena.src='assets/hall.png'
+let pixelBudget=2350000
 let scale,ox,oy,stone,uiKey
 function layout(){
  const w=innerWidth,h=innerHeight,portrait=w/h<1.07
@@ -13,8 +14,8 @@ function layout(){
  scale=Math.min(playWidth/W,usable/H);ox=(w-W*scale)/2;oy=(usable-H*scale)/2
  if(portrait&&touching)oy+=h*.035
  // Limit fill rate on high-DPI tablets, preserving the logical arena and input coordinates.
- let r=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(w*h)))
- stone=null
+ let r=Math.min(devicePixelRatio,2,Math.sqrt(pixelBudget/(w*h)))
+ archCache.clear();stone=null
  field.width=w*r;field.height=h*r
  ctx.setTransform(scale*r,0,0,scale*r,ox*r,oy*r)
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium'
@@ -54,6 +55,7 @@ function actor(o){
 }
 function drawActor(o){
  const enemy=o===b,core=o===azur,sz=enemy?165:77
+ if(enemy&&run.scene==='kharos'){drawKharos();return}
  if(core){drawCore();return}
  let x=o.x,y=o.y,tilt=0
  const facing=direction(enemy?o.a:o.heading??o.a),sign=facing===1?-1:1
@@ -134,6 +136,9 @@ function drawActor(o){
 function zone(){
  if(!['warn','strike','rush'].includes(b.kind))return
  let active=b.kind!=='warn',r=b.range,k=b.attack
+ if(k==='drive')k='charge'
+ if(['claw','backhand'].includes(k))k='swing'
+ if(k==='leap')return
  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a)
  ctx.beginPath()
  if(k==='thrust'){ctx.rect(0,-32,r,64)}else if(k==='charge'){
@@ -174,23 +179,25 @@ function hud(){
   }
  }
  rect(11,79,w-1,4,'#352946')
- rect(11,79,(w-1)*(1-bond.cd/cooldown),4,'#b991ff')
- if(bond.started){
+ rect(11,79,(w-1)*(1-bond.cd/(cooldown*run.mods.dash)),4,'#b991ff')
+ run.items.forEach((id,i)=>paintIcon(ctx,id,29+i*35,105,27))
+ if(!inHall()){
   rect(cx-bar/2-9,7,bar+18,51,'#090917e3')
-  label('VORATH   ·   '+(b.phase===1?'I':'II'),cx,26,16,'#ffe0c5')
+  label(encounters[run.scene].name.toUpperCase()+'   ·   '+(b.phase===1?'I':'II'),cx,26,16,'#ffe0c5')
   rect(cx-bar/2,33,bar,13,'#422137')
-  rect(cx-bar/2,33,bar*b.hp/maxHP,13,'#d33e54')
-  rect(cx-bar/2,33,bar*b.hp/maxHP,3,'#ff907a')
+  rect(cx-bar/2,33,bar*b.hp/b.max,13,'#d33e54')
+  rect(cx-bar/2,33,bar*b.hp/b.max,3,'#ff907a')
   rect(cx-1,31,2,17,'#ffc68d')
   if(banner>0)label(notice,cx,74,15,'#ffccaf')
  }else{
-  label('S O U L B O U N D',cx,39,17,'#fce4b5')
+  rect(cx-109,7,218,49,'#070c19d9')
+  label('HALLE DER SIEGEL',cx,28,17,'#fce4b5')
+  label(run.defeated.length+' / 7   ◆   '+clockText(),cx,48,14,'#95ecff')
  }
  const next=action(),ready=canSwitch()
  let hint=''
- if(!bond.started){
-  if(!bond.transition)hint=next?(touching?'Schild antippen · Übernehmen':'[ E ]   Hülle übernehmen'):'Nähere dich der leeren Rüstung'
- }else if(!touching&&!bond.transition&&shell.hp&&soulConfig.allowExit){
+ if(inHall())hint=hallHint()
+ else if(!touching&&!bond.transition&&shell.hp&&soulConfig.allowExit){
   if(next)hint='[ E ]   '+next+(time<bond.ready?'   '+(bond.ready-time).toFixed(1)+' s':'')
  }
  if(hint){
@@ -207,7 +214,7 @@ function hud(){
  const button=$('bind')
  button.hidden=!shell.hp||(!soulConfig.allowExit&&bond.started)
  button.disabled=!ready
- button.classList.toggle('leave',!!azur.vessel)
+ button.classList.toggle('leave',!!azur.vessel&&!destination())
  const title=next||(azur.vessel?'Verlassen':bond.started?'Erneut betreten':'Übernehmen')
  button.setAttribute('aria-label',title);button.title=title
  $('dash').style.opacity=bond.cd?'.54':'1'
@@ -224,10 +231,13 @@ function render(){
   stone.width=Math.round(W*ratio);stone.height=Math.round(H*ratio)
   const floor=stone.getContext('2d')
   floor.imageSmoothingQuality='high'
-  floor.drawImage(arena,0,0,stone.width,stone.height)
+  if(inHall())hallFloor(floor,stone.width,stone.height)
+  else floor.drawImage(run.scene==='kharos'?scenery.wrath:arena,0,0,stone.width,stone.height)
  }
  ctx.drawImage(stone,0,0,W,H)
- for(let x of [.04,.96])for(let y of [.275,.69])orb(W*x,H*y,52+Math.sin(time*12)*5,'#ff792b64')
+ if(inHall())drawHall()
+ else for(let x of [.04,.96])for(let y of run.scene==='kharos'?[.40]:[.275,.69])orb(W*x,H*y,52+Math.sin(time*12)*5,'#ff792b64')
+ if(b.kind==='air')landing()
  if(showZones)zone()
  drawEffects(true)
  for(let f of fx){
@@ -240,10 +250,12 @@ function render(){
   }
  }
  ctx.globalAlpha=1
- if(!azur.vessel)vacant()
- if(p.y<b.y){drawActor(p);drawActor(b)}else{drawActor(b);drawActor(p)}
- anticipation()
+ if(!azur.vessel&&!run.repair)vacant()
+ if(run.repair)drawRepair()
+ else if(inHall())drawActor(p)
+ else if(p.y<b.y||b.kind==='air'){drawActor(p);drawActor(b)}else{drawActor(b);drawActor(p)}
+ if(run.scene==='vorath')anticipation()
  drawEffects(false)
  for(let s of shots)projectile(s)
- ctx.restore();hud()
+ ctx.restore();hud();veil()
 }
