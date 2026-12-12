@@ -33,32 +33,17 @@ function direction(a){
  return Math.abs(Math.cos(a))>.707?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2)
 }
 function actor(o){
- const enemy=o===b,type=enemy?b.phase+1:1
- const moving=time-(o.lastMove??-1)<.06
- const dir=direction(enemy?o.a:o.dash?o.dir:moving?o.heading:o.a)
- if(!enemy&&p.dash)return getPose(1,dir,3)
- if(enemy){
-  const progress=1-o.left/o.duration
-  if(o.kind==='dormant')return getPose(type,0,5)
-  if(o.kind==='warn'&&progress>.14)return getPose(type,dir,o.attack==='charge'?4:3)
-  if(o.kind==='strike'||o.kind==='dead'||o.kind==='break'&&progress<.45)return getPose(type,dir,4)
-  if(o.kind==='rest'&&progress<.46)return getPose(type,dir,4)
- }
- if(moving){
-  const beat=Math.floor(o.walk)%4
-  // Alternate which foot is forward, including when a shield obscures the far foot.
-  const frame=[0,1,2,1][beat]
-  return getPose(type,dir,frame)
- }
- if(!enemy&&p.cast>0)return getPose(1,dir,4)
- return getPose(type,dir,5+Math.floor(time*(enemy?6:8))%12)
+ const moving=time-o.lastMove<.06,dir=direction(o.dash?o.dir:moving?o.heading:o.a)
+ if(o.dash)return getPose(1,dir,3)
+ if(moving)return getPose(1,dir,[0,1,2,1][Math.floor(o.walk)%4])
+ return getPose(1,dir,o.cast>0?4:5+Math.floor(time*8)%12)
 }
 function drawActor(o){
- const enemy=o===b,core=o===azur,sz=enemy?165:77
- if(enemy&&run.scene==='kharos'){drawKharos();return}
+ if(o===b){drawEnemy();return}
+ const core=o===azur,sz=77
  if(core){drawCore();return}
  let x=o.x,y=o.y,tilt=0
- const facing=direction(enemy?o.a:o.heading??o.a),sign=facing===1?-1:1
+ const facing=direction(o.heading??o.a),sign=facing===1?-1:1
  const moving=time-(o.lastMove??-1)<.06
  const step=Math.PI*o.walk*.5
  ctx.save()
@@ -66,34 +51,11 @@ function drawActor(o){
  ctx.ellipse(x,y+sz*.35,sz*.30,sz*.074,0,0,tau);ctx.fill()
  if(moving){
   const lift=-Math.cos(2*step)
-  y+=(enemy?2.2:3.3)+(enemy?3.5:2.4)*lift
-  x+=(enemy?2.7:1.6)*Math.sin(step)
+  y+=3.3+2.4*lift
+  x+=1.6*Math.sin(step)
   tilt=sign*(.04*Math.sin(step)+.032*lift)
  }
- if(enemy){
-  const t=clamp(1-b.left/b.duration,0,1),ax=Math.cos(b.a),ay=Math.sin(b.a)
-  let shift=0
-  if(b.kind==='warn'){
-   const load=Math.sin(Math.min(1,t*1.35)*Math.PI/2)
-   shift=-9*load
-   tilt=-sign*load*(b.attack==='charge'?.07:.15)
-   y+=(b.attack==='charge'?5:-2)*load
-  }else if(b.kind==='rush'){
-   tilt+=ax*.19;shift=6
-  }else if(b.kind==='strike'){
-   shift=14*(1-t);tilt=sign*.18*(1-t)
-   y+=6*Math.sin(t*Math.PI)
-  }else if(b.kind==='guard'){
-   shift=4;tilt+=ax*.08
-  }else if(b.kind==='break'){
-   y+=Math.sin(t*Math.PI)*9;tilt=Math.sin(t*tau)*.12
-  }else if(b.kind==='dead'){
-   ctx.globalAlpha=1-t;tilt=t*t*.95;y+=23*t*t
-  }
-  x+=ax*shift;y+=ay*shift
-  if(b.phase===2)orb(x,y,86,'#ff401e99')
-  if(b.flash>0){x-=ax*b.flash*30;y-=ay*b.flash*30}
- }else{
+ {
   orb(x,y,43,'#006dff88')
   ctx.save();ctx.translate(x,y);ctx.rotate(p.a)
   ctx.fillStyle='#bcffff';ctx.fill(new Path2D('M33 -5 L42 0 L33 5 L36 0Z'));ctx.restore()
@@ -106,9 +68,8 @@ function drawActor(o){
   if(p.immune>0&&Math.floor(time*15)%2)ctx.globalAlpha=.48
  }
  ctx.save();ctx.translate(x,y);ctx.rotate(tilt)
- if(enemy&&b.flash>0)ctx.filter='brightness(1.33)'
  ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
- if(!enemy){
+ {
   if(time-shell.hit<.42){
    ctx.save();ctx.globalAlpha*=1-(time-shell.hit)/.42
    arcLight(9+(time-shell.hit)*79,0,tau,'#88f8ff',1.8);ctx.restore()
@@ -125,11 +86,10 @@ function drawActor(o){
   }
  }
  ctx.restore()
- if(!enemy&&p.cast>0&&!p.dash){
+ if(p.cast>0&&!p.dash){
   const muzzle=21
   orb(x+muzzle*Math.cos(p.a),y+muzzle*Math.sin(p.a),8+80*p.cast,'#71faff')
  }
- if(enemy&&b.kind==='guard')label('◆ BLOCK',x,y-73,15,'#ffdfa0')
  ctx.restore()
 }
 

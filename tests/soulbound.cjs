@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
-const files=['weapons','entities','boss','combat','kharos','items','run','hall']
+const files=['weapons','entities','boss','combat','kharos','joints','items','run','hall']
 const code=files.map(n=>fs.readFileSync(require('node:path').join(__dirname,'..','game',n+'.js'),'utf8')).join('\n')
 const ctx={Image:class {},stone:null,console,assert,sound(){},actor(){},effect(){},effects:[]}
 vm.runInNewContext(code+`

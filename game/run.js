@@ -34,7 +34,7 @@ function enterScene(id){
   shell.status='repair';sound('bind')
  }else{
   const def=encounters[id]
-  state('seek',1.22);announce(def.name.toUpperCase()+' · '+def.title)
+  state('seek',1.22);stepRig(0);announce(def.name.toUpperCase()+' · '+def.title)
  }
 }
 function sceneStep(){
@@ -52,6 +52,7 @@ function sceneStep(){
 }
 function encounter(dt){
  if(inHall()||busy())return
+ stepRig(dt)
  b.left-=dt;b.flash-=dt
  if(endState()){
   if(b.left<=0){
