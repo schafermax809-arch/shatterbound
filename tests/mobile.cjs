@@ -12,7 +12,8 @@ await page.tap('#start');await page.locator('#move').waitFor()
 assert(await page.evaluate(()=>!bond.started&&p===azur&&$('bind').disabled))
 await page.touchscreen.tap(232,333);await page.touchscreen.tap(232,333)
 assert.equal(await page.evaluate(()=>visualViewport.scale),1)
-const pts=await page.evaluate(()=>['move','aim','dash','bind'].map((id,i)=>{const r=$(id).getBoundingClientRect();return{x:r.x+r.width/2+(i?0:30),y:r.y+r.height/2,id:i}}))
+const readPoints=()=>page.evaluate(()=>['move','aim','dash','bind'].map((id,i)=>{const r=$(id).getBoundingClientRect();return{x:r.x+r.width/2+(i?0:30),y:r.y+r.height/2,id:i}}))
+let pts=await readPoints()
 const cdp=engine===chromium?await page.context().newCDPSession(page):null
 const send=(type,...ids)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:ids.map(i=>pts[i])})
 if(cdp){
@@ -35,6 +36,8 @@ const gate=async index=>{
 }
 await gate(0)
 if(cdp){
+ // The arena can reposition controls after leaving the workshop.
+ pts=await readPoints()
  await send('touchStart',0,1,2);await page.waitForFunction(()=>bond.cd>0&&shots.length>0);await send('touchEnd')
 }
 await page.evaluate(()=>{shell.hp=1;hurt(shell);azur.hp=1;impact({x:p.x,y:p.y,dmg:999,a:0})})
