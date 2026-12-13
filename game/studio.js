@@ -20,7 +20,7 @@ function playFilm(on){
 function jog(step){
  playFilm(false)
  const n=sequence().length
- frame=(frame+step+n)%n;elapsed=0
+ frame=(frame+step+n)%n;elapsed=.024
 }
 selectForm(0)
 $('prev').onclick=()=>jog(-1);$('next').onclick=()=>jog(1)
@@ -37,20 +37,38 @@ function studio(now){
   const hold=frame===seq.length-1&&[0,1,5,6].includes(index)?.38:0
   if(elapsed>=1/fps+hold){elapsed-=1/fps+hold;frame=(frame+1)%seq.length}
  }
- const key=[selected,index,frame,film.clientWidth,film.clientHeight].join('/')
+ const age=frame+elapsed*fps
+ const hit=seq.length-3
+ const fxKind=index===0?(selected===2?'claw':'swing'):index===1||index===6?'slam':index===3?'rush':index===5?'break':''
+ const progress=index===3?(age%1)*.52+.08:index===5?age/4:(age-hit+.46)/(index===0?.37:.47)/fps
+ const phase=fxKind&&progress>=0&&progress<1?Math.floor(progress*24):-1
+ const key=[selected,index,frame,phase,film.clientWidth,film.clientHeight].join('/')
  if(key===painted)return
  painted=key
- const dpr=Math.min(devicePixelRatio,2),w=film.width=Math.round(film.clientWidth*dpr),h=film.height=Math.round(film.clientHeight*dpr)
+ const dpr=Math.min(devicePixelRatio,2),w=Math.round(film.clientWidth*dpr),h=Math.round(film.clientHeight*dpr)
+ if(film.width!==w||film.height!==h){film.width=w;film.height=h}
  const bg=selected===2?scenery.wrath:arena
  const zoom=Math.max(w/bg.width,h/bg.height)
  brush.drawImage(bg,(w-zoom*bg.width)/2,(h-zoom*bg.height)/2,zoom*bg.width,zoom*bg.height)
  const light=brush.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.64)
  light.addColorStop(0,'#090d2014');light.addColorStop(1,'#040615df')
  brush.fillStyle=light;brush.fillRect(0,0,w,h)
- const size=Math.min(w/224,h/235),feet=h*.83
+ const size=Math.min(w/362,h/294),feet=h*.72
+ const x=w*(index===0?.42:.5)
+ function layer(ground){
+  if(phase<0)return
+  brush.save()
+  brush.translate(x,feet-(selected===2?47:54)*size/.83)
+  brush.scale(size/.83,size/.83)
+  if(fxKind==='slam'){brush.translate(0,20);brush.scale(1,.74)}
+  paintEffect(brush,fxKind,selected,progress,index===6?94:136,ground)
+  brush.restore()
+ }
+ layer(true)
  const jump=index===6?[0,0,25,48,29,0,0,0][frame]:0
- brush.fillStyle='#080613ac';brush.beginPath();brush.ellipse(w/2,feet,55*size,9*size,0,0,tau);brush.fill()
- drawCel(brush,selected,seq[frame],w/2,feet-size*jump,size)
+ brush.fillStyle='#080613ac';brush.beginPath();brush.ellipse(x,feet,55*size,9*size,0,0,tau);brush.fill()
+ drawCel(brush,selected,seq[frame],x,feet-size*jump,size)
+ layer(false)
  $('count').textContent=String(frame+1).padStart(2,'0')+' / '+seq.length
 }
 requestAnimationFrame(studio)
