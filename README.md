@@ -1,6 +1,10 @@
-# SHATTERBOUND · Vessels & Souls · 0.16
+# SHATTERBOUND · Vessels & Souls · 0.17
 
-[Auf GitHub Pages spielen](https://schafermax809-arch.github.io/shatterbound/?v=16) · [Bossanimationen ansehen](frames.html)
+[Auf GitHub Pages spielen](https://schafermax809-arch.github.io/shatterbound/?v=17) · [Bossanimationen ansehen](frames.html)
+
+### Angriffe in Version 0.17
+
+96 gezeichnete Ganzkörperbilder für Ritter, Berserker und Jäger. Jede Hülle hat zwei Großschwertfolgen sowie einen Lanzenstoß und einen Schuss mit dem Kanalisator. Der dritte Hieb der Kombo ist ein Überkopfschlag. Die Seitenansichten werden horizontal gespiegelt. Effekte und Trefferberechnung folgen der freien Zielrichtung. Die Kerne und die Waffen in Ruhestellung werden aus Kurven und Farbverläufen gezeichnet.
 
 ## Einen Run vorbereiten
 

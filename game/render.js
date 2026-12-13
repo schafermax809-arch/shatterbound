@@ -35,7 +35,7 @@ function direction(a){
 function actor(o){
  const moving=time-o.lastMove<.06,dir=direction(o.dash?o.dir:moving?o.heading:o.a)
  if(shell.id!=='knight'){
-  const frame=o.dash?15:run.attack?((time-run.attack.born)/run.attack.life<.28?13:14):moving?Math.floor(o.walk)%4:0
+  const frame=o.dash?15:moving?Math.floor(o.walk)%4:0
   return suitSprite(shell.id,dir,frame)
  }
  if(o.dash)return suitSprite('knight',dir,3)
@@ -53,7 +53,8 @@ function drawActor(o){
  ctx.save()
  ctx.fillStyle='#030511aa';ctx.beginPath()
  ctx.ellipse(x,y+sz*.35,sz*.30,sz*.074,0,0,tau);ctx.fill()
- if(moving){
+ const strike=run.attack&&!o.dash
+ if(moving&&!strike){
   const lift=-Math.cos(2*step)
   y+=3.3+2.4*lift
   x+=1.6*Math.sin(step)
@@ -64,7 +65,7 @@ function drawActor(o){
   ctx.save();ctx.translate(x,y);ctx.rotate(p.a)
   ctx.fillStyle='#bcffff';ctx.fill(new Path2D('M33 -5 L42 0 L33 5 L36 0Z'));ctx.restore()
   if(p.dash){tilt=.19*Math.cos(p.dir);y+=4}
-  else if(p.cast>0){
+  else if(p.cast>0&&!strike){
    const kick=clamp((p.cast-.055)/.09,0,1)
    x-=Math.cos(p.a)*kick*3;y-=Math.sin(p.a)*kick*3
    tilt-=Math.cos(p.a)*kick*.1
@@ -72,22 +73,22 @@ function drawActor(o){
   if(p.immune>0&&Math.floor(time*15)%2)ctx.globalAlpha=.48
  }
  ctx.save();ctx.translate(x,y);ctx.rotate(tilt)
- ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
+ if(strike)drawStrike(run.attack,sz)
+ else{
+  ctx.drawImage(actor(o),-sz/2,-sz/2,sz,sz)
+  if(!o.dash){
+   const side=Math.cos(o.a)<0?-1:1
+   const length=shell.gear==='channel'?19:shell.gear==='lance'?64:47
+   drawGear(shell.gear,side*sz*.12,sz*.09,side<0?Math.PI-.38:.38,length*sz/77,coreDef().colors)
+  }
+ }
  {
   if(time-shell.hit<.42){
    ctx.save();ctx.globalAlpha*=1-(time-shell.hit)/.42
    arcLight(9+(time-shell.hit)*79,0,tau,'#88f8ff',1.8);ctx.restore()
   }
   fissures(shell.damage)
-  armorLight(1,true,direction(p.dash?p.dir:moving?p.heading:p.a))
-  if(p.cast&&shell.gear==='channel'){
-   ctx.rotate(p.a-tilt)
-   const kick=clamp(p.cast/.16,0,1)
-   ctx.translate(11-kick*3,3)
-   ctx.fillStyle='#192137';ctx.fill(new Path2D('M0 -4L10 -5L16 -2V2L10 5L0 4Z'))
-   stroke(new Path2D('M1 -3L10 -4L15 -2M1 3L10 4L15 2'),'#ddc6a5',1.6)
-   stroke(new Path2D('M3 0H16'),coreDef().colors[2],2)
-  }
+  if(!strike)armorLight(1,true,direction(p.dash?p.dir:moving?p.heading:p.a))
  }
  ctx.restore()
  if(p.cast>0&&!p.dash&&shell.gear==='channel'){

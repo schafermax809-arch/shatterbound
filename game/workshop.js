@@ -37,8 +37,8 @@ function workshop(){
     rect(i*19-3,-19,6,40,'#654638');rect(i*19-3,-20,6,4,'#e1af67')
    }
    rect(-24,10,48,7,'#986342');rect(-24,-8,48,6,'#463136')
-   const unit=id==='channel'?4:id==='lance'?2.35:2.6
-   drawGear(id,-27,4,-.44,unit,coreDef().colors)
+   const length=id==='channel'?46:id==='lance'?70:63
+   drawGear(id,-length*.45,6,-.44,length,coreDef().colors)
   }
   ctx.restore()
   tablet(data.short||data.name,x,y+size*47,W<700?16:15,picked?col:'#fff1d2')

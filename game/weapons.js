@@ -14,6 +14,7 @@ function shellCombat(o,aim){
  const w=gear(),s=stats(o)
  bond.fire=s.delay;o.cast=Math.min(.29,s.delay*.54);sound(w.cue)
  if(w.type==='bolt'){
+  run.attack={born:time,life:s.delay*.99,aim,w}
   bolt(o,aim,s.damage,w.velocity,18,s.range)
   if(!o.dash)move(o,aim,-1.15)
   return
@@ -31,6 +32,7 @@ function advanceMelee(){
  if(!a)return
  const u=(time-a.born)/a.life
  if(p!==shell||u>=1||endState()){run.attack=null;return}
+ if(a.w.type==='bolt')return
  const d=dist(p,b),theta=angle(p,b),w=a.w
  const target=training()?19:31
  let touches=false

@@ -1,5 +1,5 @@
 const scenery={}
-for(const id of ['sanctum','gates','wrath','brute','hunter','forge']){
+for(const id of ['sanctum','gates','wrath','brute','hunter','forge',...['knight','brute','hunter'].flatMap(id=>['strike-'+id+'A','strike-'+id+'B'])]){
  const img=new Image();img.src='assets/'+id+'.webp';scenery[id]=img
 }
 const seals=[
