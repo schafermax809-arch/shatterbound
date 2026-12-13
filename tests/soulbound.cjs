@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
-const files=['weapons','entities','boss','combat','kharos','items','run','hall','frames']
+const files=['weapons','entities','boss','combat','kharos','items','run','hall','frames','build']
 const code=files.map(n=>fs.readFileSync(require('node:path').join(__dirname,'..','game',n+'.js'),'utf8')).join('\n')
-const ctx={Image:class {},stone:null,console,assert,sound(){},actor(){},effect(){},effects:[]}
+const ctx={azure:['','','cyan'],ember:['','','orange'],Image:class {},stone:null,console,assert,sound(){},actor(){},effect(){},effects:[]}
 vm.runInNewContext(code+`
 function screen(next){mode=next}
 function go(n=1,keys={}){
@@ -35,7 +35,7 @@ function first(){
  go(32,{x:1});assert(action());interact();go(130)
  assert(!bond.started&&b.kind==='dormant'&&azur.hp===2&&shell.hp===5)
  go(67);assert(p===shell&&bond.started&&inHall())
- gate(0);assert.equal(run.scene,'vorath')
+ setWorkshop(false);gate(0);assert.equal(run.scene,'vorath')
 }
 function gate(index){
  const g=gates()[index]
@@ -91,11 +91,11 @@ for(const id of Object.keys(relics)){
  defeat();assert(!takeReward('heal'))
  run.offers=[id];assert(takeReward(id)&&!takeReward(id)&&!rewardPool().includes(id))
  const m=run.mods;gate(1);assert(run.mods===m&&b.max===680)
- assert(shell.hp===(id==='iron'?6:5))
+ assert.equal(shell.hp,5+m.armor)
  state('seek',100);p.y=b.y+100
- shellCombat(shell,0);assert(Math.abs(shots[0].dmg-(id==='charge'?8.4:6))<.001)
- assert.equal(bond.fire,id==='charge'?.32/.8:.32)
- shots=[];coreCombat(azur,0);assert(Math.abs(shots[0].dmg-(id==='unstable'?7.5:5*m.damage))<.001)
+ shellCombat(shell,0);assert(Math.abs(shots[0].dmg-6*m.damage*m.all)<.001)
+ assert.equal(bond.fire,.32/run.mods.rate)
+ shots=[];coreCombat(azur,0);assert(Math.abs(shots[0].dmg-5*m.damage*m.core*m.all)<.001)
  shots=[];player(.008,{x:1,y:0,dash:true,aim:0});assert.equal(bond.cd,id==='shift'?cooldown*.75:cooldown);p.dash=0
  if(id==='split'){
   shellCombat(shell,angle(p,b));for(let i=0;i<30&&shots.length===1;i++)go();assert(shots.length===2&&shots.every(s=>s.secondary))

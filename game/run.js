@@ -5,29 +5,35 @@ const encounters={
 }
 function newRun(){
  createPair()
- run={azur,shell,baseArmor:shell.max,scene:'hall',defeated:[],items:[],mods:derive([]),
+ const bodies={}
+ for(const spot of stations().filter(s=>s.type==='body'))bodies[spot.id]=new Shell(spot.x,spot.y,spot.id)
+ shell=bodies.knight
+ run={azur,shell,core:'azur',bodies,locked:false,prep:true,baseArmor:shell.max,scene:'hall',defeated:[],items:[],mods:derive([]),
   unlocked:'vorath',offers:[],travel:null,repair:0,finish:0,echoReady:0,
   elapsed:0,dealt:0,taken:0,broken:0}
- makeBoss()
+ makeBoss();resetTarget();b.x=W*.813;b.y=H*.49
 }
 function inHall(){return run.scene==='hall'}
 function busy(){return !!(run.travel||run.repair||run.finish)}
 function destination(){
- if(!inHall()||!azur.vessel||busy())return
+ if(training()||!inHall()||!azur.vessel||busy())return
  if(run.offers.length&&dist(p,altar())<87)return 'reward'
  const gate=gates().find(g=>g.id===run.unlocked&&!run.defeated.includes(g.id))
  if(gate&&dist(p,gate)<gate.reach)return gate.id
 }
 function travel(to){
+ if(to==='vorath')run.locked=true
  run.travel={to,start:time};sound('bind')
 }
 function enterScene(id){
+ run.prep=false
+ if(id!=='hall')run.locked=true
  run.scene=id;shots=[];fx=[];effects=[];stone=null;shake=banner=0
  bond.ready=time;bond.transition=null;bond.fire=bond.cd=0
  for(const o of [azur,shell]){
   o.x=W/2;o.y=H*.685;o.dash=o.cast=o.immune=0;o.lastMove=-10;o.hit=-10
  }
- azur.path=[];makeBoss()
+ azur.path=[];makeBoss();resetTarget();shell.momentum=0
  if(inHall()){
   run.repair=time+1.65
   p=azur;azur.vessel=null;azur.x-=54

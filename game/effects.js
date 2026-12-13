@@ -198,7 +198,7 @@ function comet(g,p,length,width,clock){
  g.restore()
 }
 function projectile(s){
- const hot=s.enemy,p=hot?ember:azure,age=time-s.born
+ const hot=s.enemy,p=hot?ember:coreDef().colors,age=time-s.born
  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a)
  if(s.secondary)ctx.scale(.57,.57)
  if(hot){
@@ -208,7 +208,7 @@ function projectile(s){
  comet(ctx,p,Math.min(hot?37:s.plasma?42:68,age*(hot?168:520)+8),hot?10:s.plasma?8:7,time)
  if(hot||s.plasma){
   ctx.rotate(time*(hot?7:-9))
-  ctx.fillStyle=hot?'#ff8b21':'#88fbff'
+  ctx.fillStyle=hot?'#ff8b21':p[2]
   ctx.beginPath();ctx.arc(0,0,5,0,tau);ctx.fill()
   for(let i=0;i<2;i++){
    ctx.rotate(Math.PI)
@@ -230,7 +230,7 @@ function impactFlash(g,p,t,size){
  g.restore()
 }
 function wake(g,form,t,dash=false){
- const p=dash?azure:palette(form),w=dash?13:31
+ const p=dash?coreDef().colors:palette(form),w=dash?13:31
  g.save();g.globalCompositeOperation='lighter'
  for(let i=0;i<5;i++){
   const side=i%2?-1:1,k=1-t,d=w*side*(.35+noise(i)*.83)
@@ -264,7 +264,7 @@ function paintEffect(g,kind,form,t,r,floor){
   if(kind==='wave')shatter(g,form,t,r,true)
   if(kind==='rush'||kind==='dash')wake(g,form,t,kind==='dash')
   if(kind==='echo'||kind==='tremor'){
-   const blue=kind==='echo',rad=r*(blue?1-k**4:1),color=blue?azure:blood
+   const blue=kind==='echo',rad=r*(blue?1-k**4:1),color=blue?coreDef().colors:blood
    for(let j=0;j<18;j++){
     g.rotate(tau/18)
     brushLine(g,[rad-5,-30,rad+3,-6,rad+2,15,rad-6,32],blue?5*k:2.6,color[2],.4,11)
@@ -275,7 +275,7 @@ function paintEffect(g,kind,form,t,r,floor){
   slash(g,form,t,r,kind==='backhand')
  }else if(kind==='thrust')lance(g,form,t,r)
  else if(kind==='break'||kind==='hurt'||kind==='hit'||kind==='fracture'||kind==='block'){
-  const c=kind==='break'?p:kind==='block'?steel:kind==='hurt'?blood:azure
+  const c=kind==='break'?p:kind==='block'?steel:kind==='hurt'?blood:coreDef().colors
   impactFlash(g,c,t,kind==='break'?98:kind==='hit'?25:43)
  }
  g.restore()

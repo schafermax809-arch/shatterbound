@@ -25,6 +25,9 @@ if(cdp){
 await page.tap('#bind')
 await page.waitForFunction(()=>bond.started)
 assert(await page.evaluate(()=>azur.vessel===shell&&shell.hp===5&&azur.hp===2))
+await page.evaluate(()=>{p.x=W/2;p.y=H*.202})
+await page.waitForFunction(()=>prepAction()==='Zur Halle')
+await page.tap('#bind');await page.waitForFunction(()=>!training())
 const gate=async index=>{
  await page.evaluate(i=>{let g=gates()[i];p.x=g.x;p.y=g.y},index)
  await page.waitForFunction(()=>destination())

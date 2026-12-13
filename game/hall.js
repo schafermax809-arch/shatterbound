@@ -1,5 +1,5 @@
 const scenery={}
-for(const id of ['sanctum','gates','wrath']){
+for(const id of ['sanctum','gates','wrath','brute','hunter','forge']){
  const img=new Image();img.src='assets/'+id+'.webp';scenery[id]=img
 }
 const seals=[
@@ -20,6 +20,8 @@ function gates(){
 }
 function altar(){return {x:W*.5,y:H*.685}}
 function drawHall(){
+ if(training()){workshop();return}
+ if(!run.locked)tablet('↓ Rüstkammer',W/2,H*.85)
  const cx=W/2,cy=H*.475,r=Math.min(W*.094,H*.154)
  ctx.save()
  ctx.translate(cx,cy)
@@ -93,6 +95,8 @@ function drawHall(){
  }
 }
 function hallHint(){
+ if(training()){workshopHint();return ''}
+ if(backToForge())return (touching?'Schild':'[ E ]')+' · Zur Rüstkammer'
  if(run.finish)return 'Zwei Siegel leuchten · Fünf bleiben gebunden'
  if(run.repair)return 'Die Hülle setzt sich zusammen'
  if(run.travel||bond.transition)return ''
@@ -116,7 +120,7 @@ function drawRepair(){
  ctx.restore()
  wreckage(.87*(1-t))
  ctx.save();ctx.globalAlpha=clamp(2-t*2.6,0,1)
- ctx.translate(54*t,-20*Math.sin(t*Math.PI));drawCore();ctx.restore()
+ ctx.translate(54*t,-20*Math.sin(t*Math.PI));drawElementCore();ctx.restore()
 }
 function veil(){
  if(!run.travel)return

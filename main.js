@@ -96,8 +96,9 @@ window.addEventListener('resize',()=>{
   let oldW=W,oldH=H,hero=p
   p=null;layout();p=hero
   for(let o of [azur,shell,b,...shots,...fx,...effects,...azur.path,...[b.origin,b.goal,b.quake].filter(Boolean),...(bond.transition?[bond.transition,bond.transition.dest].filter(Boolean):[])]){o.x*=W/oldW;o.y*=H/oldH}
-  bounds(shell,11);bounds(azur,7);bounds(b,37)
+  bounds(shell,shell.radius);bounds(azur,7);bounds(b,37)
   if(b.kind==='warn'&&run.scene==='vorath')b.a=angle(b,p)
+  if(training()){b.x=W*.813;b.y=H*.49}
   mouse=null
  }else layout()
  if(p)render()
@@ -139,7 +140,7 @@ function input(){
  let y=+keys.has('KeyS')-keys.has('KeyW')+(sticks.move?.y||0)
  let a=sticks.aim,aim=angle(p,mouse||b)
  if(a)aim=Math.hypot(a.x,a.y)<.45?angle(p,b):Math.atan2(a.y,a.x)
- if(inHall()&&!mouse&&!a)aim=x||y?Math.atan2(y,x):Math.PI/2
+ if(inHall()&&!training()&&!mouse&&!a)aim=x||y?Math.atan2(y,x):Math.PI/2
  let dash=queued,use=useQueued;if(stop<=0){queued=false;useQueued=false}
  return {x,y,aim,fire:shoot||!!a,dash,use}
 }

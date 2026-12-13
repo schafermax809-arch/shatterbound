@@ -1,6 +1,10 @@
 // The same painted armor is used for the dormant vessel and its scattered parts.
 let husk
 function emptyArmor(){
+ if(shell.id!=='knight')return suitSprite(shell.id,0,0,true)
+ return dormantKnight()
+}
+function dormantKnight(){
  if(husk)return husk
  husk=document.createElement('canvas');husk.width=husk.height=240
  const c=husk.getContext('2d')
@@ -68,12 +72,12 @@ function armorLight(power,eyes,dir=0){
   ctx.save();ctx.globalCompositeOperation='lighter'
   for(const s of side?[side]:[-1,1]){
    const u=side?s*9:s*3.1
-   orb(u,-8,4,'#16dfff')
-   glint(u,-8,2.4,'#cfffff',-.28*s)
+   orb(u,-8,4,coreDef().colors[1])
+   glint(u,-8,2.4,coreDef().colors[3],-.28*s)
   }
   ctx.restore()
  }
- for(let s of [-1,1])glint(s*(side?7:12),1,1.6+pulse*.45,'#9bffff',s*.52)
+ for(let s of [-1,1])glint(s*(side?7:12),1,1.6+pulse*.45,coreDef().colors[2],s*.52)
  if(critical||shell.damage==='cracked'){
   const n=critical?8:3
   for(let i=0;i<n;i++){
@@ -103,7 +107,7 @@ function vacant(){
  if(time-shell.hit<.11)ctx.filter='brightness(1.9)'
  ctx.drawImage(emptyArmor(),-40,-40,80,80);ctx.filter='none'
  if(rise>0){
-  ctx.globalAlpha=rise;ctx.drawImage(getPose(1,0,5),-38,-38,76,76);ctx.globalAlpha=1
+  ctx.globalAlpha=rise;ctx.drawImage(suitSprite(shell.id,0,shell.id==='knight'?5:0),-38,-38,76,76);ctx.globalAlpha=1
  }
  fissures(shell.damage)
  if(awake>0){

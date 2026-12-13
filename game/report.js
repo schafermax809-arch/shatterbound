@@ -13,19 +13,22 @@ function report(next){
  const panel=$('report');panel.replaceChildren()
  if(['home','help','play'].includes(next))return
  if(next==='reward'){
-  panel.innerHTML='<p>Wähle ein Relikt oder heile AZUR.</p>'
+  panel.innerHTML='<p>Wähle ein Relikt oder heile '+coreDef().name+'.</p>'
   for(const id of run.offers)panel.append(relicRow(id,true))
   const heal=document.createElement('button')
   heal.disabled=azur.hp>=azur.max
-  heal.textContent=heal.disabled?'AZUR vollständig geheilt':'♥  +1 Kernleben statt Relikt'
+  heal.textContent=heal.disabled?coreDef().name+' vollständig geheilt':'♥  +1 Kernleben statt Relikt'
   heal.onclick=()=>{if(mode==='reward'&&takeReward('heal'))screen('play')}
   panel.append(heal);return
  }
- const m=run.mods,paused=next==='pause'
+ const paused=next==='pause',v=vesselDef(),c=coreDef(),w=gear(),s=stats(),m=run.mods
  const details=paused?[
-  ['AZUR',azur.hp+' / '+azur.max],['Ritterhülle',shell.hp+' / '+shell.max],
-  ['Schaden · Hülle / Kern',+(6*m.damage).toFixed(2)+' / '+(5*m.damage*m.core).toFixed(2)],
-  ['Feuerrate',Math.round(100*m.rate)+' %'],['Dash',(cooldown*m.dash).toFixed(2)+' s']
+  [c.name+' · '+c.element,azur.hp+' / '+azur.max], [v.name+' · '+shell.status.replace('occupied','aktiv').replace('empty','leer').replace('broken','zerstört').replace('repair','Reparatur'),shell.hp+' / '+shell.max],
+  ['Waffe der Hülle',w.name],['Aktiv',azur.vessel?w.short:'Kernform'],
+  ['Schaden · Hülle / Kern',+stats(shell).damage.toFixed(2)+' / '+(+stats(azur).damage.toFixed(2))],
+  ['Angriffe / s · Reichweite',+(1/s.delay).toFixed(2)+' · '+s.range],
+  ['Tempo · Radius',Math.round(s.speed)+' · '+p.radius],['Dash',s.dash.toFixed(2)+' s'],
+  ['Elementarwirkung',Math.round(m.resonance*100)+' %']
  ]:[
   ['Besiegt',run.defeated.map(id=>encounters[id].name).join(' · ')||'—'],
   ['Spielzeit',clockText()],['Schaden verursacht',Math.round(run.dealt)],
@@ -33,6 +36,7 @@ function report(next){
  ]
  if(next==='win')panel.innerHTML='<p>Fünf Siegel ruhen noch. Der letzte Zugang bleibt verschlossen.</p>'
  for(const [key,value] of details)panel.innerHTML+='<div class="stat">'+key+'<strong>'+value+'</strong></div>'
+ if(paused)panel.innerHTML+='<p>'+c.passive+' · '+c.desc+'<br>'+v.passive+' · '+v.desc+'<br>'+w.desc+'</p>'
  if(!run.items.length)panel.innerHTML+='<p>Keine Relikte</p>'
  for(const id of run.items)panel.append(relicRow(id,false))
 }

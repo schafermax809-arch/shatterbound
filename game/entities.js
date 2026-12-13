@@ -38,8 +38,10 @@ function animateCore(dt){
  }
 }
 class Shell extends Body {
- constructor(x,y){
-  super(x,y,5,11,170)
+ constructor(x,y,id='knight'){
+  const v=vessels[id]
+  super(x,y,v.hp,v.radius,v.speed)
+  this.id=id;this.gear='channel';this.momentum=0
   this.status='empty'
   this.weapon=shellCombat
   this.brokenAt=null
@@ -50,12 +52,14 @@ let azur,shell,bond
 function createPair(){
  const y=H*.685
  shell=new Shell(W/2,y)
- p=azur=new Core(W/2-112,y)
+ p=azur=new Core(W*.273,H*.543)
  bond={started:false,transition:null,ready:0,fire:0,cd:0}
 }
 function endState(){return b.kind==='dead'||b.kind==='lost'}
 function action(){
  if(endState()||bond.transition||!shell.hp||!azur.hp)return null
+ if(training())return prepAction()||(azur.vessel?'Verlassen':null)
+ if(backToForge())return 'Zur Rüstkammer'
  const goal=destination()
  if(goal)return goal==='reward'?'Relikt wählen':'Tor betreten'
  if(busy())return null
@@ -63,16 +67,16 @@ function action(){
  if(dist(azur,shell)>soulConfig.reach)return null
  return bond.started?'Erneut betreten':'Übernehmen'
 }
-function canSwitch(){return !!action()&&(destination()||time>=bond.ready)&&!p.dash}
+function canSwitch(){return !!action()&&(destination()||backToForge()||training()&&prepAction()&&nearStand().type!=='body'||time>=bond.ready)&&!p.dash}
 function progress(t=bond.transition){return t?clamp((time-t.start)/t.duration,0,1):0}
 function interact(){
  if(!canSwitch())return
+ if(backToForge()){setWorkshop(true);return}
+ if(training()&&prepAction()){selectStand();return}
  const goal=destination()
  if(goal){if(goal==='reward')screen('reward');else travel(goal);return}
  if(azur.vessel){release(false);return}
- bond.transition={kind:'enter',start:time,duration:bond.started?.48:1.62,x:azur.x,y:azur.y}
- azur.path=[];azur.cast=0
- sound('bind')
+ beginEntry()
 }
 function release(shattered){
  const dir=shattered?angle(b,shell):shell.a
@@ -83,6 +87,7 @@ function release(shattered){
   dest.x=shell.x;dest.y=shell.y
   move(dest,angle(shell,{x:W/2,y:H/2}),44);bounds(dest,7)
  }
+ run.attack=null;shell.momentum=0
  azur.vessel=null
  shell.status=shattered?'broken':'empty'
  shell.dash=shell.cast=0
@@ -126,7 +131,7 @@ function breakShell(){
   shell.status='broken'
   if(bond.transition?.kind==='enter')bond.transition=null
  }
- burst(shell,'#88faff',37,190);burst(shell,'#ac89eb',16,135)
+ burst(shell,coreDef().colors[2],37,190);burst(shell,'#ac89eb',16,135)
  effect('fracture',shell,.52);sound('break');shake=8;stop=.105
 }
 // Both targets remain vulnerable during voluntary transfers. Only a shell
@@ -139,7 +144,7 @@ function hurt(o){
  effect('hurt',o,.26);burst(o,'#94eaff',14)
  shake=o===p?6:2;stop=o===p?.055:.025
  const shattered=o===shell&&!shell.hp
- if(shattered)breakShell()
+ if(shattered){breakShell();trigger('shatter',azur)}
  if(o===azur&&!azur.hp){
   bond.transition=null;shots=[];sound('lose');state('lost',.55);burst(azur,'#00cbff',42,210)
  }else{if(!shattered)sound('hurt');trigger('hurt',o)}

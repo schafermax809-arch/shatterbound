@@ -44,13 +44,13 @@ function player(dt,input){
  const {x,y,aim,fire,dash}=input,n=Math.hypot(x,y)
  p.a=aim
  if(dash&&!bond.cd){
-  bond.cd=cooldown*run.mods.dash;p.dash=.155;p.dir=n>.1?Math.atan2(y,x):aim
+  bond.cd=bond.dashMax=stats().dash;p.dash=.155;p.dir=n>.1?Math.atan2(y,x):aim
   sound('dash')
  }
  if(p.dash){
   if(time-p.trail>.018){
    effect('dash',p,.18,p.dir)
-   if(p===shell)fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:77,a:p.a})
+   if(p===shell)fx.push({x:p.x,y:p.y,t:.17,ghost:actor(p),size:vesselDef().size,a:p.a})
    else azur.path.push({x:p.x,y:p.y,t:time})
    p.trail=time
   }
@@ -59,7 +59,7 @@ function player(dt,input){
   const oldX=p.x,oldY=p.y
   move(p,Math.atan2(y,x),Math.min(1,n)*dt*p.speed)
   bounds(p,p.radius)
-  if(p===shell)stride(p,oldX,oldY,67)
+  if(p===shell)stride(p,oldX,oldY,vesselDef().step)
   else{
    azur.lastMove=time;azur.heading=Math.atan2(y,x)
    if(time-azur.trail>.018){
@@ -67,18 +67,27 @@ function player(dt,input){
    }
   }
  }
- if(!inHall()&&fire&&!bond.fire&&bond.started)p.weapon(p,aim)
+ if(p===shell)shell.momentum=clamp(shell.momentum+dt*(time-shell.lastMove<.065?.65:-1.55),0,1)
+ if((training()||!inHall())&&fire&&!bond.fire)p.weapon(p,aim)
  bounds(p,p.radius)
  if(azur.vessel){azur.x=shell.x;azur.y=shell.y}
 }
 
 function impact(s){
  if(b.kind==='break'||b.kind==='dead'||b.kind==='lost')return
+ if(training()){
+  const z=b.status;z.sum+=s.dmg;z.last=time;b.hit=time
+  z.labels.push({at:time,value:+s.dmg.toFixed(1),dx:(z.labels.length%3-1)*23})
+  burst(s,coreDef().colors[2],4);effect('hit',s,.16,s.a);sound('hit')
+  if(s.primary&&!s.secondary)elementalHit(s)
+  return
+ }
  const before=b.hp
  let guard=!s.wave&&isGuarded(s);if(!guard)b.blocked++
  b.hp=Math.max(0,b.hp-(guard?1:s.dmg))
  run.dealt+=before-b.hp;b.hit=time
- effect(guard?"block":"hit",s,.18,s.a);b.flash=.042;burst(s,guard?'#ffc676':'#89ecff',7);sound(guard?'block':'hit')
+ effect(guard?"block":"hit",s,.18,s.a);b.flash=.042;burst(s,guard?'#ffc676':coreDef().colors[2],7);sound(guard?'block':'hit')
+ if(!guard&&s.primary&&!s.secondary&&b.hp)elementalHit(s)
  if(!b.hp){
   effect('break',b,.88);state('dead',1.1);burst(b,'#ffaa64',90,260);shake=12;sound('win');shots=[]
  }else if(b.phase===1&&b.hp<=b.max/2){
@@ -88,7 +97,7 @@ function impact(s){
 }
 function tick(dt,input){
  if(stop>0){stop-=dt;return}
- run.elapsed+=dt;time+=dt;effects=effects.filter(e=>time-e.born<e.life);banner-=dt;shake=Math.max(0,shake-34*dt)
+ if(run.locked)run.elapsed+=dt;time+=dt;effects=effects.filter(e=>time-e.born<e.life);banner-=dt;shake=Math.max(0,shake-34*dt)
  fx=fx.filter(f=>{
   if(!f.ghost){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=dt*180}
   return (f.t-=dt)>0
@@ -99,5 +108,5 @@ function tick(dt,input){
  azur.path=azur.path.filter(point=>time-point.t<.19)
  encounter(dt)
  if(azur.vessel){azur.x=shell.x;azur.y=shell.y}
- advanceShots(dt)
+ if(!busy()){advanceMelee();advanceShots(dt);updateStatus()}
 }

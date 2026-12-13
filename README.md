@@ -1,45 +1,84 @@
-# SHATTERBOUND · THE HALL OF SEALS · 0.15
+# SHATTERBOUND · Vessels & Souls · 0.16
 
-[Im Browser spielen](https://schafermax809-arch.github.io/shatterbound/?v=15)
+[Auf GitHub Pages spielen](https://schafermax809-arch.github.io/shatterbound/?v=16) · [Bossanimationen ansehen](frames.html)
 
-Du steuerst AZUR, eine frei schwebende Plasmaflamme. Fliege zur leeren Rüstung im Lichtkreis. Drücke **E** oder tippe auf den Schild mit dem Pfeil. Folge den goldenen Funken zum Tor von Vorath und benutze dort erneut **E** oder den Schild. Die Kämpfe beginnen erst in den Arenen.
+## Einen Run vorbereiten
 
-## Die Halle der Siegel
+Du startest in der Rüstkammer der Halle der Siegel als AZUR. Bewege dich zum gewünschten Sockel. Unten stehen die Eigenschaften und die angebotene Aktion. Drücke **E** oder tippe auf den Schild neben dem rechten Stick.
 
-1. Starte als AZUR und übernimm die Ritterhülle. Die Halle ist sicher. Schüsse bleiben hier deaktiviert.
-2. Besiege Vorath. Auch als freier Kern kannst du den Kampf gewinnen. Das Tor leuchtet danach blau und ist für diesen Run abgeschlossen.
-3. In der Halle verbinden Plasmabögen die Rüstungsteile. Die Hülle erhält ihre volle Stärke zurück und bindet sich erneut an AZUR. Die Kernleben bleiben unverändert.
-4. Öffne am Altar mit **E** oder dem Schild die drei zufälligen Angebote. Wähle genau ein Relikt oder gib die Auswahl für ein fehlendes Kernleben auf. Bei vollem Kern ist die Heilung gesperrt. Du kannst die Auswahl verlassen und später zu denselben Angeboten zurückkehren.
-5. Betritt Kharos’ Tor. Nach seinem Fall und der Rückkehr zur Halle endet der Run. Zwei der sieben Zeichen leuchten. Fünf Tore und der Zugang zum Finalboss bleiben verschlossen.
-
-Bei null Kernleben endet der gesamte Run. Die Übersicht zeigt Siege, Spielzeit, Relikte, ausgeteilten und erlittenen Schaden sowie zerstörte Hüllen. Ein neuer Run, die Rückkehr zum Titel mit anschließendem Start oder ein Neuladen setzt alle Verbesserungen zurück. Nur die Einstellung für Bodenwarnungen wird nach Möglichkeit gespeichert.
+1. Links kannst du den Kern wechseln. AZUR ist bereits aktiv.
+2. In der Mitte übernimmst du eine leere Hülle. Jede Hülle hat anfangs einen Plasmakanalisator. Du kannst direkt am nächsten Sockel die Hülle wechseln. Jede behält ihre eigene Waffe. Die gemeinsame Wechselpause läuft weiter.
+3. Rechts nimmst du eine Waffe vom Ständer. Feuere auf die Zielscheibe ganz rechts. Sie ist unzerstörbar, zeigt Treffer und Gesamtschaden an und nimmt auch Elementareffekte an. Der Wechsel setzt die Übungswerte zurück. Training erzeugt weder Beute noch Run-Fortschritt.
+4. Gehe mit deiner Hülle zum oberen Durchgang. In der Halle kannst du über den Ausgang unten zur Rüstkammer zurückkehren. **Am Tor von Vorath wird deine Kombination festgelegt** und die Spielzeit beginnt.
 
 ## Steuerung
 
 | Aktion | Tastatur und Maus | Touch |
 | --- | --- | --- |
 | Bewegen | WASD | Linker Stick |
-| Feuern | Maus zum Zielen, linke Taste halten | Rechten Stick mittig halten für Autoziel oder zum Zielen ziehen |
-| Dash | Leertaste oder Umschalttaste | » antippen |
-| Hülle, Tor oder Altar benutzen | E | Schild mit Pfeil neben dem rechten Stick |
-| Pause | Esc | Ⅱ |
-| Neustart nach Sieg oder Niederlage | Neuer Run | Neuer Run |
+| Angreifen | Mit der Maus zielen und linke Taste halten | Rechten Stick mittig für Autoziel halten oder zum Zielen ziehen |
+| Dash | Leertaste oder Umschalttaste | » |
+| Übernehmen, aussteigen, wählen oder Tor öffnen | E | Schildsymbol |
+| Pause und Werte | Esc | Ⅱ |
 
-Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er dauert 155 ms und lädt 1,15 Sekunden auf. Der dünne violette Balken unter den Lebensanzeigen zeigt den Fortschritt. **Während des Dashs bist du verwundbar.** Weiche dem Sturm seitlich aus und suche bei Schockwellen die Lücken. Bodenwarnungen sind im Pausenmenü zuschaltbar.
+Der Dash folgt der Bewegung, im Stand der Zielrichtung. Er macht dich **nicht unverwundbar**. Die Pause zeigt aktuelle Werte und Relikte. Dort lassen sich Bodenwarnungen einblenden. Bei einer Drehung zwischen Hoch- und Querformat pausiert das Spiel.
 
-## Zwei Körper, ein Spieler
+## Drei Kerne
 
-| Eigenschaft | AZUR | Ritterhülle |
-| --- | --- | --- |
-| Lebenspunkte | 2 | 5 |
-| Bewegungsrate in Arenaeinheiten pro Sekunde | 210 | 170 |
-| Trefferradius | 7 | 11 |
-| Angriff | Plasmakugel, 5 Schaden | Armschiene, 6 Schaden |
-| Schussintervall | 265 ms | 320 ms |
+Alle starten mit zwei Kernleben. Der Kern bestimmt Element und passive Wirkung in beiden Formen. Bei Hüllenverlust greifst du automatisch mit dem freien Kern an.
 
-AZUR ist in der Hülle geschützt. Die Rüstung bekommt unterhalb ihres Maximums Risse und wird bei zwei Punkten kritisch. Beim letzten Treffer fliegt AZUR aus der Rüstung und erhält 1,38 Sekunden Schutz einschließlich der Auswurfanimation. Die Teile bleiben am Boden und blockieren niemanden. AZUR behält genau die Lebenspunkte, die er zuvor hatte.
+| Kern | Tempo | Freier Angriff | Passive Wirkung |
+| --- | ---: | --- | --- |
+| AZUR | 210 | Plasma, 5 Schaden alle 265 ms | Jeder fünfte Treffer entlädt 6 zusätzlichen Schaden. |
+| IGNIS | 200 | Zwei Feuerbälle zu je 4 alle 380 ms, Reichweite 200 | Bis zu drei Brandstapel. Jeder verursacht viermal 0,8 Schaden im Abstand von 0,5 s. Ein neuer Stapel ersetzt den ältesten. |
+| VOLT | 242 | Blitz, 2,55 alle 175 ms, Reichweite 560 | 6 Ladungen lösen einen Blitz für 7 Schaden aus. Die Lanze gibt 1,5 Ladungen pro Treffer, andere Angriffe eine. |
 
-Beim freiwilligen Verlassen fliegt AZUR ein kurzes Stück in Zielrichtung. Die leere Hülle bleibt angreifbar. Zum Wiedereinstieg musst du bis auf 68 Arenaeinheiten heran. Die Wechselpause beträgt 1,55 Sekunden. Schuss- und Dashzeiten laufen über den Wechsel hinweg weiter. Beide Körper bleiben während freiwilliger Übergänge verwundbar. Ein Wechsel heilt keinen von beiden. Eine zerstörte Rüstung kann nicht übernommen werden.
+Es gibt pro Raum nur ein gültiges feindliches Ziel. Der Blitz trifft dieses Ziel direkt. Bei Phasenwechseln verfallen laufende Brände und ausstehende Treffer. Jeder Kampf beginnt mit leeren Ladungen.
+
+## Drei Hüllen
+
+| Hülle | LP | Tempo | Radius | Schaden | Angriffsrate | Dashpause |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ritter | 5 | 170 | 11 | 100 % | 100 % | 1,15 s |
+| Berserker | 6 | 143 | 14 | 116 % | 82 % | 1,27 s |
+| Jäger | 3 | 201 | 9 | 83 % | 116 % | 0,90 s |
+
+Kampfeswut gibt dem Berserker je fehlendem Hüllenleben weitere 4 % Schaden. Momentum erhöht beim Jäger den Schaden bei fortlaufender Bewegung um bis zu 14 % und klingt im Stand ab. Der Ritter hat ausgeglichene Basiswerte.
+
+Die Hülle fängt Treffer für den Kern ab. Außerhalb der Hülle gelten die Werte des freien Kerns. Eine verlassene Hülle bleibt im Kampf verwundbar und behält ihre Waffe. Zum Wiedereinstieg musst du bis auf 68 Einheiten heran. Die Wechselpause beträgt 1,55 s. Ein Wechsel heilt nicht und setzt Angriff oder Dash nicht zurück. Bei Zerstörung fliegt der Kern heraus und ist während des erzwungenen Auswurfs insgesamt 1,38 s geschützt.
+
+## Drei Waffen
+
+| Waffe | Basiswert | Intervall | Anwendung |
+| --- | ---: | ---: | --- |
+| Plasmakanalisator | 6 | 320 ms | Direkte Elementargeschosse quer durch die Arena |
+| Großschwert | 21 | 715 ms | Bogen von etwa 152° mit Reichweite 132. Gedrückt halten für Hieb, Gegenhieb und Abschluss mit 18 % Bonus. |
+| Energielanze | 7,25 | 305 ms | Gerader Stoß bis 263 Einheiten mit Halbbreite 9. Die Spitze muss das Ziel erreichen. |
+
+Reichweiten und Tempo sind in logischen Arenaeinheiten angegeben. Die Trefferprüfung berücksichtigt den Zielradius. Jeder Nahkampfangriff kann dasselbe Ziel nur einmal treffen.
+
+## Ablauf und Belohnungen
+
+Nach Vorath kehrst du in die Halle zurück. Die Hülle wird vollständig repariert und mit ihrer Waffe wieder übernommen. Fehlende Kernleben bleiben verloren. Wähle am Altar genau eines von drei zufälligen Relikten oder heile stattdessen ein fehlendes Kernleben. In der Halle bleiben die Angebote bis zur Entscheidung gleich. Nach dem Sieg über Kharos kehrst du zur Halle zurück und siehst deine Bilanz. Fünf Tore und das letzte Siegel bleiben verschlossen.
+
+Bei null Kernleben ist der Run beendet. Neustart oder Neuladen löscht temporäre Verbesserungen. Nur die Bodenwarnungen werden nach Möglichkeit gespeichert.
+
+| Relikt | Wirkung |
+| --- | --- |
+| Plasmasplitter | Zwei kurze Folgegeschosse mit je 28 % Schaden nach einem primären Treffer |
+| Überladung | +40 % direkter Schaden und −20 % Angriffsrate, auch bei Nahkampf |
+| Eisenherz | +1 Hüllenleben |
+| Phasensplitter | 25 % kürzere Dashpause |
+| Instabiler Kern | +50 % Schaden in freier Kernform |
+| Vergeltung | Nach Schaden eine Welle mit Basiswert 30 im Radius 165, interne Pause 3 s |
+| Elementarresonanz | +50 % Schaden der Kernpassive |
+| Seelenfragment | +35 % Schaden in freier Kernform |
+| Hüllenanker | +1 Hüllenleben und −8 % Hüllentempo |
+| Glaskanone | +32 % direkter Schaden und −1 maximales Hüllenleben, mindestens 1 |
+| Nachhall | Jeder dritte Treffer erzeugt nach 280 ms 45 % Zusatzschaden |
+| Letzter Funke | Bei Hüllenbruch einmal je Kampf 55 Schaden im Radius 205 um den Kern |
+
+Aktuell gibt es eine Belohnungsentscheidung pro Run. Mehrere Relikte gleichzeitig sind durch Tests abgedeckt.
 
 ## Vorath lesen
 
@@ -63,45 +102,32 @@ Der Zorn hat Kharos’ Arm zur Klaue verformt. Seine Kammer ist frei begehbar. E
 - Beim **Wutstoß** läuft er auf einer geraden Linie. Weiche quer aus.
 - Bei halber Lebensenergie beginnt **Entfesselter Zorn**. Sprünge werden kürzer angekündigt, Kombinationen haben bis zu drei Hiebe, auch Landungen beben nach. Die Raserei verbindet Vorstoß, Hieb, Rückhieb und Bodenschlag. Danach ruht Kharos 1,66 Sekunden.
 
-## Relikte
+## Installation und Architektur
 
-Die Symbole erscheinen unter der Lebensanzeige. Die Pause zeigt Beschreibungen, aktuelle Lebenspunkte, Schaden, Feuerrate und Dashzeit.
+ZIP entpacken und index.html öffnen oder den kompletten Inhalt mit seinen Unterordnern über GitHub Pages bereitstellen. Das Spiel benötigt keinen Build und keine externen Laufzeitbibliotheken. Die Dateien in game werden als klassische Skripte geladen.
 
-| Relikt | Wirkung |
-| --- | --- |
-| Plasmasplitter | Zwei kleinere Projektile pro Treffer mit je 28 % des ursprünglichen Schusswerts. Keine weiteren Aufspaltungen. |
-| Überladung | 40 % mehr Projektilschaden bei 20 % niedrigerer Feuerrate. |
-| Eisenherz | Die Ritterhülle besitzt sechs statt fünf Lebenspunkte. |
-| Phasensplitter | 25 % kürzere Dashzeit bis zur erneuten Bereitschaft. Der Dash schützt weiterhin nicht. |
-| Instabiler Kern | 50 % mehr Schaden als freier Kern. |
-| Vergeltung | Nach erlittenem Schaden trifft eine Welle im Radius 165 für 30 Schaden. Interne Pause von drei Sekunden. |
-
-Der aktuelle Run bietet eine Reliktwahl. Wechselwirkungen bestehen mit der Körperform und dem Kampfstil. Das System kann mehrere verschiedene Relikte verrechnen. Beispielsweise übernehmen Splitter den erhöhten Schusswert. Identische Relikte werden aus dem Angebot entfernt.
-
-## Installation und Aufbau
-
-ZIP vollständig entpacken und **index.html** öffnen. Für GitHub Pages die Ordnerstruktur beibehalten und den Ordner mit index.html veröffentlichen. Auf Mobilgeräten den Weblink verwenden. Das Spiel benötigt keinen Build und keine externen Laufzeitbibliotheken.
-
-- **main.js** steuert Eingaben, Pause und den festen Simulationstakt mit 120 Schritten pro Spielsekunde. Die Auflösung kann unter anhaltender Last sinken. Eingabekoordinaten und Physik bleiben in Arenaeinheiten.
-- **game/run.js** hält die Körperreferenzen, Statistiken, Szenenwechsel, Reparatur und Bossregistrierung. **hall.js** zeichnet Tore, Altar und Siegel. **report.js** erzeugt Auswahl und Übersichten.
-- **boss.js** enthält Vorath, **kharos.js** die eigenständige zweite KI. **frames.js** spielt die gezeichneten Ganzkörperbilder für Vorath mit Schild, Vorath mit Glutklinge und Kharos ab. Die Laufbilder folgen dem zurückgelegten Weg. Ausholen, Treffer und Erholung folgen der Kampfzeit. Die [Animationsvorschau](frames.html) verwendet dieselben Zeichnungen und Effekte.
-- **items.js** verwaltet Relikte, Modifikatoren und Trefferereignisse. Werte werden aus dem Inventar abgeleitet. **weapons.js**, **entities.js** und **combat.js** behandeln Geschosse, Körper und Kollisionen.
-- **render.js**, **sprites.js**, **azur.js**, **soul-art.js**, **effects.js** und **audio.js** übernehmen Bild und Ton. Die Skripte laden klassisch in der Reihenfolge aus index.html.
+- **build.js** definiert Kerne, Hüllen und Waffen, berechnet Werte, verwaltet Sockel und setzt das Trainingsziel zurück. Der interne Name azur bezeichnet aus Kompatibilitätsgründen den aktuellen Kern aller drei Varianten.
+- **entities.js** verwaltet die Körper, den Auswurf und die Übernahme. **run.js** verwaltet Szenen, Build-Sperre, Bossauswahl und Wiederherstellung. **hall.js** und **workshop.js** zeichnen die beiden Räume.
+- **weapons.js** prüft Geschosswege, Schwertwinkel und Lanzenspitze. Es zählt Aufladungen, erneuert maximal drei Brandstapel und arbeitet verzögerte Treffer ab. **items.js** leitet Modifikatoren aus eindeutigen IDs ab.
+- Die Reihenfolge ist Basiswert, Hüllenfaktor oder freie Kernboni, Hüllenpassive, direkte Reliktboni und Kombo. Hüllenleben werden addiert und auf mindestens eins begrenzt. Die Angriffsrate teilt das Basisintervall. Der Angriff speichert seinen Schaden beim Auslösen. **combat.js** prüft Schutz und Block vor Elementar- und Reliktereignissen. Folgegeschosse, Brand, Nachhall und Entladungen starten keine neue Wirkungskette.
+- **boss.js** und **kharos.js** enthalten die Boss-KI. **frames.js** spielt die Ganzkörperzeichnungen ab. **vessel-art.js** zeichnet die zusätzlichen Figuren, Waffen und Elementeffekte und speichert eingefärbte Posen zwischen. **soul-art.js** zeichnet die zerfallende Rüstung. **render.js**, **report.js** und **main.js** steuern Anzeige, Pause und Eingaben bei 120 Simulationsschritten pro Spielsekunde.
 
 ## Tests und Grenzen
 
-Mit Node.js im Spielverzeichnis ausführen
+Im Spielordner mit Node.js ausführbar
 
 ```sh
+node tests/builds.cjs
 node tests/soulbound.cjs
+node tests/runs.cjs
+node tests/mobile.cjs
 ```
 
-- Geprüft wurden Einstieg, Übernahme, Ausstieg, Treffer während Wechsel und Dash, Hüllenbruch, Reparatur, erhaltene Kernleben, beide Belohnungswege, alle sechs Effekte, Sprungziel, Raserei, Tod beim zweiten Boss, Sieg als freier Kern und Neustart. Für Zustandsprüfungen wurden Positionen, Treffer und Timer gezielt gesetzt.
-- 96 simulierte Einzelkämpfe mit festen Zufallsfolgen, zwei Bossen, zwei Arenaformaten und vier Verhaltensweisen. Beide Bosse fielen sowohl gegen den Ritter als auch gegen den freien Kern. Diese Ergebnisse sind keine menschlichen Gewinnquoten.
+- **builds.cjs** prüfte alle 27 Kombinationen, die Trainingspuppe, Kernpassiven, Hüllenbruch, freie Angriffe, Wiederaufbau, Ausrüstung, Reichweiten, Modifikatoren und begrenzte Folgeeffekte. Die Tests setzen Positionen und Treffer gezielt.
+- **soulbound.cjs** prüfte unter anderem Hüllenwechsel, verwundbaren Dash, Belohnungen, Phasenwechsel, Niederlagen und 96 simulierte Einzelkämpfe.
+- **runs.cjs** steuerte alle 27 Kombinationen mit fester Zufallsfolge und automatischem Zielen und Ausweichen durch beide Kämpfe. Torpositionen und Belohnungswahl wurden automatisiert. 27 Siege über Vorath, 22 über Kharos. Das ist eine Funktionsprüfung und keine menschliche Gewinnquote.
+- **mobile.cjs** benötigt Playwright, Chrome und Playwright-WebKit. Simulierte Tests unter Windows prüften Übernahme, Torwechsel, Belohnung, Pause und Neustart. Torpositionen und entscheidende Treffer wurden gesetzt. In Chrome kamen simultane Touch-Eingaben für Bewegung, Angriff und Dash zum Einsatz, in WebKit auch Tastatureingaben. Ein weiterer Chrome-Test zeichnete alle 27 Kombinationen mit Training und Hüllenbruch.
+- Kurze Desktop-Messungen von jeweils etwa 1,4 Sekunden während Kharos’ zweiter Phase ergaben in Chrome bei 844 × 390 rund 57, bei 390 × 844 rund 58 und bei 1194 × 834 rund 50 Bilder pro Sekunde. WebKit unter Windows lag bei 1024 × 768 bei rund 6 Bildern pro Sekunde. Kein Test auf einem physischen iPad oder Smartphone. Die Auflösung kann unter Last sinken.
+- Auf kleinen Bildschirmen können Bedienelemente Teile der Spielwelt überlagern. Im lokalen Dateimodus verhindern Browser Pixelzugriff auf einige Bilder. Dort wird für die Einfärbung ein vereinfachter Filter verwendet. Die neuen Hüllen verwenden eigene gezeichnete Animationen, seitliche Ansichten sind gespiegelt. Die Trefferflächen sind geometrisch vereinfacht.
 
-- Der Browser-Test **node tests/mobile.cjs** benötigt Playwright, Chrome und Playwright-WebKit. Simulierte Touch-Tests liefen in Chrome bei 390 × 844, 844 × 390 und 1194 × 834 sowie in WebKit bei 1024 × 768. Geprüft wurden Doppeltipp, Übernahme, Tore, Auswahl, Pause, Abschluss und Neustart. Die Torposition und entscheidende Treffer wurden im Test gesetzt. Chrome nutzte auch gleichzeitige Sticks und Dash. In WebKit erfolgte die erste Annäherung per Tastatur.
-- Kurze Messungen über rund 1,4 Sekunden während Kharos’ zweiter Phase ergaben unter Windows in Chrome 29 bis 30 und in WebKit rund 5 Bilder pro Sekunde. In WebKit überschritt der Abschluss zunächst das 16-Sekunden-Testlimit. Mit adaptiver Auflösung und längerem Testlimit gelang der Durchlauf, die Bildrate blieb niedrig. Es gab keinen Test auf physischer iPad- oder Smartphone-Hardware und keinen Langzeittest.
-
-Die vorhandenen gezeichneten Figuren blieben erhalten. Neue Schauplätze, Tore und Kharos’ Posen wurden für diese Fassung generiert. Kharos nutzt gespiegelte Seitenansichten, geometrisch vereinfachte Trefferflächen und zusätzliche gezeichnete Effekte. Die übrigen fünf Tore und der finale Zugang sind Kulisse. Auf kleinen Displays können die transparenten Bedienelemente Teile der Arena verdecken. Beim Wechsel zwischen Hoch- und Querformat pausiert das Spiel.
-
-*Seven seals. One soul. No surrender.*
+*Choose your soul. Claim your vessel. Forge your fate.*

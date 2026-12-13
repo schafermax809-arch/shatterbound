@@ -1,5 +1,6 @@
 let audio,muted=false
 const cues={
+ flame:[330,48,.23,.09],spark:[1540,400,.1,.036],blade:[370,33,.36,.13],pierce:[250,1230,.16,.08],
  bind:[175,540,.58,.1],ignite:[330,990,.64,.11],exit:[680,185,.3,.08],
  pulse:[880,345,.12,.034],thrust:[250,770,.52,.06],
  fire:[640,220,.08,.028],hit:[145,65,.09,.055],block:[970,680,.12,.04],
@@ -17,7 +18,7 @@ function sound(name){
  let [from,to,duration,vol]=cues[name],t=audio.currentTime
  for(let i=0;i<(name==='break'?7:name==='win'?3:1);i++){
   let o=audio.createOscillator(),g=audio.createGain(),start=t+i*.055
-  o.type=['strike','hurt','break','charge'].includes(name)?'sawtooth':'triangle'
+  o.type=['strike','hurt','break','charge','blade','flame'].includes(name)?'sawtooth':'triangle'
   o.frequency.setValueAtTime(from*(1+i*.25),start)
   o.frequency.exponentialRampToValueAtTime(to*(1+i*.25),start+duration)
   g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(vol/(1+i),start+.008)
