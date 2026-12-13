@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
-const files=['weapons','entities','boss','combat','kharos','joints','items','run','hall']
+const files=['weapons','entities','boss','combat','kharos','items','run','hall','frames']
 const code=files.map(n=>fs.readFileSync(require('node:path').join(__dirname,'..','game',n+'.js'),'utf8')).join('\n')
 const ctx={Image:class {},stone:null,console,assert,sound(){},actor(){},effect(){},effects:[]}
 vm.runInNewContext(code+`
@@ -9,18 +9,26 @@ function go(n=1,keys={}){
 }
 function checkMotion(){
  reset()
- for(const scene of ['vorath','kharos']){
-  enterScene(scene);b.a=0;state('seek',1)
-  const foot=b.rig.feet[1],x=b.x+foot.x
-  for(let i=0;i<10;i++){b.x++;stepRig(1/120);assert.equal(b.x+foot.x,x)}
-  b.attack=scene==='vorath'?'swing':'claw';state('warn',.66)
-  while(b.left>0){stepRig(1/120);b.left-=1/120}
-  assert(b.rig.reach>.82&&b.rig.load<.17)
-  if(scene==='vorath')assert(b.rig.blade< -1.3)
+ for(const form of [0,1,2]){
+  enterScene(form===2?'kharos':'vorath')
+  b.phase=form===1?2:1
+  b.a=Math.PI;b.x+=12;stepBossFrames()
+  assert.equal(b.flip.face,-1);assert.equal(b.flip.walk,12)
+  b.lastMove=time;assert(runCels.includes(combatCel(form,0)))
+  for(const [attack,seq] of [[form===2?'claw':'swing',horizontal[form]],[form===2?'crush':'slam',overhead[form]]]){
+   b.attack=attack;state('warn',.66)
+   const poses=new Set()
+   for(let i=0;i<79;i++)poses.add(combatCel(form,i/79))
+   assert.deepEqual([...poses],seq.slice(0,-3))
+   state('strike',.31)
+   assert.equal(combatCel(form,0),seq.at(-3))
+   assert.equal(combatCel(form,.99),seq.at(-1))
+  }
+  state('dead',1);assert.equal(combatCel(form,.9),15)
  }
 }
 checkMotion()
-console.log('PASS foot contact and release timing')
+console.log('PASS full-body cycles, windup, contact, recovery and death')
 function first(){
  reset();mode='play'
  assert.equal(p,azur);assert(!action());go(180,{fire:true});assert.equal(b.hp,640)

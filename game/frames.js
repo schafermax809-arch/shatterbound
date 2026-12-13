@@ -1,4 +1,4 @@
-// Standalone animation trial. A cel is always a single complete illustration.
+// Shared by the run and animation preview. A cel is always a single complete illustration.
 // Banks 0–15: locomotion, 16–31: attacks, 32–47: breakdowns and charges.
 const cels=[0,1,2].map(n=>['a','b','c'].map(suffix=>{
  const img=new Image()
@@ -28,8 +28,8 @@ function drawCel(g,form,id,x,y,size,face=1){
  g.drawImage(atlas,(id%4)*256,((id>>2)%4)*208,256,208,-128*size,-181*size,256*size,208*size)
  g.restore()
 }
-// Existing simulation hook. No joint solver or limb images are loaded in this build.
-function stepRig(dt){
+// Track distance independently of the display frame rate.
+function stepBossFrames(){
  const anim=b.flip??={face:1,walk:0,x:b.x,y:b.y}
  const dx=b.x-anim.x,dy=b.y-anim.y
  anim.x=b.x;anim.y=b.y

@@ -1,6 +1,6 @@
-# SHATTERBOUND · THE HALL OF SEALS · 0.12
+# SHATTERBOUND · THE HALL OF SEALS · 0.15
 
-[Im Browser spielen](https://schafermax809-arch.github.io/shatterbound/?v=12)
+[Im Browser spielen](https://schafermax809-arch.github.io/shatterbound/?v=15)
 
 Du steuerst AZUR, eine frei schwebende Plasmaflamme. Fliege zur leeren Rüstung im Lichtkreis. Drücke **E** oder tippe auf den Schild mit dem Pfeil. Folge den goldenen Funken zum Tor von Vorath und benutze dort erneut **E** oder den Schild. Die Kämpfe beginnen erst in den Arenen.
 
@@ -84,7 +84,7 @@ ZIP vollständig entpacken und **index.html** öffnen. Für GitHub Pages die Ord
 
 - **main.js** steuert Eingaben, Pause und den festen Simulationstakt mit 120 Schritten pro Spielsekunde. Die Auflösung kann unter anhaltender Last sinken. Eingabekoordinaten und Physik bleiben in Arenaeinheiten.
 - **game/run.js** hält die Körperreferenzen, Statistiken, Szenenwechsel, Reparatur und Bossregistrierung. **hall.js** zeichnet Tore, Altar und Siegel. **report.js** erzeugt Auswahl und Übersichten.
-- **boss.js** enthält Vorath, **kharos.js** die eigenständige zweite KI. **joints.js** berechnet den Standfuß aus der zurückgelegten Strecke und stimmt Hüfte, Schulter und Schlag auf die Trefferzeit ab. Die gemalten Gliedmaßen behalten ihre Länge. **claw-art.js** und **vorath-art.js** setzen die gemalten Körperteile zusammen. Schritt, Ausholen, Schlag, Rückstoß und Erholung gehen während des Kampfes ineinander über.
+- **boss.js** enthält Vorath, **kharos.js** die eigenständige zweite KI. **frames.js** spielt die gezeichneten Ganzkörperbilder für Vorath mit Schild, Vorath mit Glutklinge und Kharos ab. Die Laufbilder folgen dem zurückgelegten Weg. Ausholen, Treffer und Erholung folgen der Kampfzeit. Die [Animationsvorschau](frames.html) verwendet dieselben Zeichnungen und Effekte.
 - **items.js** verwaltet Relikte, Modifikatoren und Trefferereignisse. Werte werden aus dem Inventar abgeleitet. **weapons.js**, **entities.js** und **combat.js** behandeln Geschosse, Körper und Kollisionen.
 - **render.js**, **sprites.js**, **azur.js**, **soul-art.js**, **effects.js** und **audio.js** übernehmen Bild und Ton. Die Skripte laden klassisch in der Reihenfolge aus index.html.
 

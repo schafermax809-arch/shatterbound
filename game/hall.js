@@ -1,5 +1,5 @@
 const scenery={}
-for(const id of ['sanctum','gates','wrath','kharos']){
+for(const id of ['sanctum','gates','wrath']){
  const img=new Image();img.src='assets/'+id+'.webp';scenery[id]=img
 }
 const seals=[
